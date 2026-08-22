@@ -8,3 +8,7 @@ mediapipe>=0.10.10
 python-multipart>=0.0.9
 pillow>=10.2.0
 requests>=2.31.0
+streamlit>=1.32.0
+plotly>=5.18.0
+matplotlib>=3.8.0
+pandas>=2.1.0

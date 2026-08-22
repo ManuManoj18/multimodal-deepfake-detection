@@ -219,6 +219,28 @@ In the dashboard UI, click **Settings** $\rightarrow$ select **Python FastAPI (C
 
 ---
 
+## 🚀 10. Running the Streamlit Python Application
+
+In accordance with the project synopsis and literature survey [1] (Rajesh et al., IEEE 2026), the system includes a complete standalone **Python Streamlit Application** (`streamlit_app.py`):
+
+### Quick Launch
+```bash
+# 1. Install dependencies
+pip install -r backend/requirements.txt
+
+# 2. Run the Streamlit Dashboard
+streamlit run streamlit_app.py
+```
+
+The Streamlit interface opens at `http://localhost:8501`, featuring:
+- Live camera capture (`st.camera_input`) & file uploader
+- 4-Modality parallel execution (Texture LBP, 2D-FFT Spectrum, Biological Liveness, 468-point Mesh Symmetry)
+- Disagreement-aware conflict variance ($\sigma^2$) & calibrated confidence tuning
+- Pairwise contradiction matrix table and Radar chart visualizers
+- Direct PDF/JSON forensic report generation and academic citation explorer
+
+---
+
 ## 🔒 9. Privacy & Ephemeral Data Architecture
 
 - **Zero Cloud Storage:** Video frames captured from the webcam are processed strictly in ephemeral RAM and never saved to disk or external cloud servers.

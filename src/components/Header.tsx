@@ -6,11 +6,12 @@ import {
   Layers,
   Clock,
   Network,
-  Sliders
+  Sliders,
+  FileCode
 } from 'lucide-react';
 import { SystemConfig } from '../types/detection';
 
-export type ActiveTabKey = 'live' | 'modalities' | 'history' | 'architecture' | 'settings';
+export type ActiveTabKey = 'live' | 'modalities' | 'history' | 'architecture' | 'streamlit' | 'settings';
 
 interface HeaderProps {
   activeTab?: ActiveTabKey;
@@ -36,6 +37,7 @@ export const Header: React.FC<HeaderProps> = ({
     { key: 'modalities', label: 'Modalities', icon: Layers },
     { key: 'history', label: 'History', icon: Clock },
     { key: 'architecture', label: 'Architecture', icon: Network },
+    { key: 'streamlit', label: 'Streamlit Studio', icon: FileCode },
     { key: 'settings', label: 'Settings', icon: Sliders },
   ];
 

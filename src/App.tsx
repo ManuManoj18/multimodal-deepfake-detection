@@ -17,6 +17,7 @@ import { FrameInspectorModal } from './components/FrameInspectorModal';
 import { AcademicInfoModal } from './components/AcademicInfoModal';
 import { SystemSettingsModal } from './components/SystemSettingsModal';
 import { ArchitectureDiagramView } from './components/ArchitectureDiagramView';
+import { StreamlitStudioView } from './components/StreamlitStudioView';
 import { ACADEMIC_PROJECT_INFO } from './services/academicResearchData';
 import { 
   FullAnalysisResponse, 
@@ -493,6 +494,18 @@ export default function App() {
             <ArchitectureDiagramView
               currentAnalysis={currentAnalysis}
               isStreaming={isStreaming}
+            />
+          </div>
+        )}
+
+        {/* Tab 5: STREAMLIT FORENSIC STUDIO & RUNNER */}
+        {activeTab === 'streamlit' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <StreamlitStudioView
+              currentAnalysis={currentAnalysis}
+              config={config}
+              onUpdateConfig={(newConf) => setConfig((prev) => ({ ...prev, ...newConf }))}
+              onTriggerAnalyzeSample={handleSelectSample}
             />
           </div>
         )}
