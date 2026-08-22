@@ -1,0 +1,10 @@
+{
+  "name": "Real-Time Multimodal Fusion Network for spoofing detection using hybrid AI algorithms",
+  "description": "Real-time multimodal deepfake and spoofing detection framework using hybrid AI algorithms and disagreement-aware fusion across texture, frequency, biological cues, and facial landmark coherence with UN SDG 9 alignment.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
