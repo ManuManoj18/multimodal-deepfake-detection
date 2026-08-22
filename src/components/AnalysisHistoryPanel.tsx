@@ -4,17 +4,12 @@ import {
   Download, 
   Trash2, 
   Eye, 
-  ShieldCheck, 
-  AlertTriangle, 
-  HelpCircle, 
-  ShieldAlert, 
   Lock, 
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  FileCode2,
-  FileText,
-  Filter
+  ChevronDown, 
+  ChevronUp, 
+  FileCode2, 
+  FileText, 
+  Filter 
 } from 'lucide-react';
 import { AnalysisHistoryEntry, ProposedFinalClass, SystemConfig } from '../types/detection';
 
@@ -48,15 +43,15 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
   const getBadgeStyle = (cls: ProposedFinalClass) => {
     switch (cls) {
       case 'LIVE / AUTHENTIC':
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
       case 'DEEPFAKE / MANIPULATED':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+        return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
       case 'PRESENTATION_ATTACK / SPOOF':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+        return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
       case 'SUSPICIOUS':
-        return 'bg-purple-500/10 text-purple-400 border-purple-500/20';
+        return 'bg-purple-500/10 text-purple-400 border-purple-500/30';
       default:
-        return 'bg-slate-500/10 text-slate-400 border-slate-500/20';
+        return 'bg-[#21262d] text-[#8b949e] border-[#30363d]';
     }
   };
 
@@ -71,37 +66,37 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
   };
 
   return (
-    <div id="analysis-history-panel" className="bg-slate-900/95 border border-slate-800 rounded-xl p-5 shadow-2xl space-y-4">
+    <div id="analysis-history-panel" className="bg-[#181b21] border border-[#2d333b] rounded-lg p-5 space-y-4">
       {/* Top Header & Actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#242932]">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-            <History className="w-5 h-5" />
+          <div className="p-2 rounded bg-[#111317] border border-[#242932] text-amber-400">
+            <History className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-bold text-white font-mono tracking-tight">
+              <h3 className="text-base font-semibold text-[#f0f2f5]">
                 Analysis Session History
               </h3>
-              <span className="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-800 text-slate-300 border border-slate-700">
-                Last {Math.min(20, history.length)} Records
+              <span className="px-2 py-0.5 text-xs rounded bg-[#21262d] text-[#8b949e] border border-[#30363d] font-mono">
+                {Math.min(20, history.length)} Records
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-sans mt-0.5">
+            <p className="text-xs text-[#8b949e] mt-0.5">
               Live audit stream tracking multimodal sensor scores, agreement metrics, and decision explanations
             </p>
           </div>
         </div>
 
         {/* Header Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           {/* Privacy Opt-in Toggle */}
           <button
             onClick={onTogglePrivacyOptIn}
-            className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-colors ${
+            className={`px-3 py-1.5 rounded-md border flex items-center gap-1.5 transition-colors cursor-pointer font-medium ${
               config.storeSnapshotsInHistory
-                ? 'bg-amber-950/40 border-amber-500/40 text-amber-300'
-                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                : 'bg-[#21262d] border-[#30363d] text-[#8b949e] hover:text-[#d0d7de]'
             }`}
             title="Toggle thumbnail image memory buffer"
           >
@@ -112,16 +107,16 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
           {/* Export Report */}
           <button
             onClick={onExportReport}
-            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg flex items-center gap-1.5 shadow-sm transition-all"
+            className="px-3 py-1.5 bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] border border-[#30363d] rounded-md flex items-center gap-1.5 transition-colors cursor-pointer font-medium"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 text-[#8b949e]" />
             <span>Export Report</span>
           </button>
 
           {/* Clear History */}
           <button
             onClick={onClearHistory}
-            className="p-1.5 bg-slate-800 hover:bg-rose-900/40 text-slate-400 hover:text-rose-300 rounded-lg border border-slate-700 transition-colors"
+            className="p-1.5 bg-[#21262d] hover:bg-rose-500/20 text-[#8b949e] hover:text-rose-400 rounded-md border border-[#30363d] transition-colors cursor-pointer"
             title="Clear History"
           >
             <Trash2 className="w-4 h-4" />
@@ -130,32 +125,32 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
       </div>
 
       {/* Privacy Notice Banner */}
-      <div className="bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5 flex items-center justify-between text-[11px] font-mono text-slate-400">
+      <div className="bg-[#111317] border border-[#242932] rounded-md p-2.5 flex items-center justify-between text-xs text-[#8b949e]">
         <div className="flex items-center gap-2">
-          <Lock className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+          <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>
-            Privacy Guard: Optical frames are processed ephemerally in RAM. Raw images are not stored permanently unless explicitly exported or captured as evidence.
+            Privacy Guard: Optical frames are processed ephemerally in RAM. Raw images are not stored permanently unless explicitly exported.
           </span>
         </div>
-        <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px]">
-          Ephemeral Privacy Compliant
+        <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-medium">
+          Zero-Persistence Compliant
         </span>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 text-xs font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 text-xs">
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-slate-500 flex items-center gap-1 mr-1">
+          <span className="text-[#8b949e] flex items-center gap-1 mr-1">
             <Filter className="w-3.5 h-3.5" /> Filter:
           </span>
           {(['ALL', 'LIVE / AUTHENTIC', 'DEEPFAKE / MANIPULATED', 'PRESENTATION_ATTACK / SPOOF', 'SUSPICIOUS'] as const).map(tab => (
             <button
               key={tab}
               onClick={() => setFilterClass(tab)}
-              className={`px-2.5 py-1 rounded-md text-[11px] transition-all whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors whitespace-nowrap cursor-pointer ${
                 filterClass === tab
-                  ? 'bg-indigo-600 text-white font-bold'
-                  : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  ? 'bg-amber-500 text-[#111317] font-semibold'
+                  : 'bg-[#21262d] text-[#8b949e] hover:text-[#d0d7de] border border-[#30363d]'
               }`}
             >
               {tab === 'ALL' ? 'All (Last 20)' : tab.split(' / ')[0]}
@@ -163,21 +158,21 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
           ))}
         </div>
 
-        <span className="text-[11px] text-slate-500">
+        <span className="text-xs text-[#8b949e]">
           Showing {filteredEntries.length} of {last20Entries.length} items
         </span>
       </div>
 
       {/* History Table */}
       {filteredEntries.length === 0 ? (
-        <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-8 text-center font-mono text-xs text-slate-500">
-          No analysis history records available. Click "Start Analysis" or test a benchmark sample to populate telemetry history.
+        <div className="bg-[#111317] border border-[#242932] rounded-md p-8 text-center text-xs text-[#8b949e]">
+          No analysis history records available. Capture frames or resume scan to populate telemetry history.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/50">
-          <table className="w-full text-left font-mono text-xs border-collapse">
+        <div className="overflow-x-auto rounded-lg border border-[#2d333b] bg-[#111317]">
+          <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-950 border-b border-slate-800 text-slate-400">
+              <tr className="bg-[#181b21] border-b border-[#2d333b] text-[#8b949e]">
                 <th className="py-2.5 px-3 font-medium"># Frame</th>
                 <th className="py-2.5 px-3 font-medium">Timestamp</th>
                 <th className="py-2.5 px-3 font-medium">Classification</th>
@@ -192,7 +187,7 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
                 <th className="py-2.5 px-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-[#242932]">
               {filteredEntries.map((entry) => {
                 const isExpanded = expandedId === entry.id;
                 const formattedTime = new Date(entry.timestamp).toLocaleTimeString([], { 
@@ -206,66 +201,64 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
                   <React.Fragment key={entry.id}>
                     <tr 
                       onClick={() => setExpandedId(isExpanded ? null : entry.id)}
-                      className={`hover:bg-slate-900/60 transition-colors cursor-pointer ${
-                        entry.finalClass === 'SUSPICIOUS' ? 'bg-purple-950/10' : ''
-                      }`}
+                      className="hover:bg-[#181b21] transition-colors cursor-pointer font-mono"
                     >
-                      <td className="py-2.5 px-3 font-bold text-slate-300">
+                      <td className="py-2.5 px-3 font-bold text-[#d0d7de]">
                         #{entry.frameIndex}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-400 text-[11px]">
+                      <td className="py-2.5 px-3 text-[#8b949e] text-xs">
                         {formattedTime}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap ${getBadgeStyle(entry.finalClass)}`}>
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-sans font-medium border whitespace-nowrap ${getBadgeStyle(entry.finalClass)}`}>
                           {entry.finalClass}
                         </span>
                       </td>
-                      <td className="py-2.5 px-2 text-white">
+                      <td className="py-2.5 px-2 text-[#d0d7de]">
                         {(entry.moduleScores.texture * 100).toFixed(0)}%
                       </td>
-                      <td className="py-2.5 px-2 text-white">
+                      <td className="py-2.5 px-2 text-[#d0d7de]">
                         {(entry.moduleScores.frequency * 100).toFixed(0)}%
                       </td>
-                      <td className="py-2.5 px-2 text-white">
+                      <td className="py-2.5 px-2 text-[#d0d7de]">
                         {(entry.moduleScores.liveness * 100).toFixed(0)}%
                       </td>
-                      <td className="py-2.5 px-2 text-white">
+                      <td className="py-2.5 px-2 text-[#d0d7de]">
                         {(entry.moduleScores.landmark * 100).toFixed(0)}%
                       </td>
                       <td className="py-2.5 px-2 text-emerald-400 font-semibold">
                         {(entry.agreementScore * 100).toFixed(0)}%
                       </td>
                       <td className="py-2.5 px-2">
-                        <span className={`${entry.disagreementScore > 0.40 ? 'text-purple-400 font-bold' : 'text-slate-400'}`}>
+                        <span className={`${entry.disagreementScore > 0.40 ? 'text-amber-400 font-bold' : 'text-[#8b949e]'}`}>
                           {(entry.disagreementScore * 100).toFixed(0)}%
                         </span>
                       </td>
-                      <td className="py-2.5 px-2 text-cyan-400 font-semibold">
+                      <td className="py-2.5 px-2 text-[#d0d7de] font-semibold">
                         {(entry.confidence * 100).toFixed(0)}%
                       </td>
-                      <td className="py-2.5 px-2 text-slate-400">
+                      <td className="py-2.5 px-2 text-[#8b949e]">
                         {entry.fps}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <div className="flex items-center justify-end gap-1.5" onClick={e => e.stopPropagation()}>
                           <button
                             onClick={() => onInspectEntry(entry)}
-                            className="p-1 bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white rounded border border-slate-700 transition-colors"
+                            className="p-1 bg-[#21262d] hover:bg-[#2c333e] text-[#8b949e] hover:text-[#d0d7de] rounded border border-[#30363d] transition-colors cursor-pointer"
                             title="Inspect Frame"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => downloadSingleEntryJson(entry)}
-                            className="p-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition-colors"
+                            className="p-1 bg-[#21262d] hover:bg-[#2c333e] text-[#8b949e] hover:text-[#d0d7de] rounded border border-[#30363d] transition-colors cursor-pointer"
                             title="Download Frame JSON"
                           >
                             <FileCode2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setExpandedId(isExpanded ? null : entry.id)}
-                            className="p-1 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded transition-colors"
+                            className="p-1 bg-[#21262d] hover:bg-[#2c333e] text-[#8b949e] rounded transition-colors cursor-pointer"
                           >
                             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                           </button>
@@ -275,41 +268,41 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
 
                     {/* Expandable Explanation Row */}
                     {isExpanded && (
-                      <tr className="bg-slate-950/90 border-t border-slate-800">
+                      <tr className="bg-[#181b21] border-t border-[#2d333b]">
                         <td colSpan={12} className="p-3.5">
-                          <div className="space-y-2 bg-slate-900/80 p-3 rounded-lg border border-slate-800 text-xs">
-                            <div className="flex items-center justify-between text-slate-400 font-bold border-b border-slate-800 pb-1.5">
-                              <span className="flex items-center gap-1.5">
-                                <FileText className="w-4 h-4 text-cyan-400" />
+                          <div className="space-y-2 bg-[#111317] p-3 rounded-md border border-[#242932] text-xs">
+                            <div className="flex items-center justify-between text-[#8b949e] font-medium border-b border-[#242932] pb-1.5">
+                              <span className="flex items-center gap-1.5 text-[#f0f2f5]">
+                                <FileText className="w-4 h-4 text-amber-400" />
                                 Natural Explanation Audit Trail for Frame #{entry.frameIndex}:
                               </span>
-                              <span className="text-[10px] text-slate-500">
+                              <span className="text-[11px] text-[#8b949e] font-mono">
                                 Inter-modality Variance σ² = {entry.variance.toFixed(5)}
                               </span>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-300 font-sans text-xs pt-1">
-                              <div className="bg-slate-950/70 p-2 rounded border border-slate-800/80">
-                                <span className="font-mono text-indigo-400 font-bold block text-[10px]">TEXTURE MODULE</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#d0d7de] text-xs pt-1">
+                              <div className="bg-[#181b21] p-2 rounded border border-[#242932]">
+                                <span className="font-mono text-amber-400 font-bold block text-[10px]">TEXTURE MODULE</span>
                                 "{entry.explanations.texture}"
                               </div>
-                              <div className="bg-slate-950/70 p-2 rounded border border-slate-800/80">
-                                <span className="font-mono text-indigo-400 font-bold block text-[10px]">FREQUENCY MODULE</span>
+                              <div className="bg-[#181b21] p-2 rounded border border-[#242932]">
+                                <span className="font-mono text-amber-400 font-bold block text-[10px]">FREQUENCY MODULE</span>
                                 "{entry.explanations.frequency}"
                               </div>
-                              <div className="bg-slate-950/70 p-2 rounded border border-slate-800/80">
-                                <span className="font-mono text-indigo-400 font-bold block text-[10px]">LIVENESS MODULE</span>
+                              <div className="bg-[#181b21] p-2 rounded border border-[#242932]">
+                                <span className="font-mono text-amber-400 font-bold block text-[10px]">LIVENESS MODULE</span>
                                 "{entry.explanations.liveness}"
                               </div>
-                              <div className="bg-slate-950/70 p-2 rounded border border-slate-800/80">
-                                <span className="font-mono text-indigo-400 font-bold block text-[10px]">LANDMARK MODULE</span>
+                              <div className="bg-[#181b21] p-2 rounded border border-[#242932]">
+                                <span className="font-mono text-amber-400 font-bold block text-[10px]">LANDMARK MODULE</span>
                                 "{entry.explanations.landmark}"
                               </div>
                             </div>
 
-                            <div className="p-2 rounded bg-purple-950/30 border border-purple-500/30 text-purple-200 font-sans text-xs flex items-center justify-between">
+                            <div className="p-2 rounded bg-[#181b21] border border-[#242932] text-[#d0d7de] text-xs flex items-center justify-between">
                               <span><strong>Fusion Verdict:</strong> "{entry.explanations.fusionVerdict}"</span>
-                              <span className="font-mono text-[10px] text-purple-300">
+                              <span className="font-mono text-xs text-amber-400 font-medium">
                                 Calibrated Confidence: {(entry.confidence * 100).toFixed(1)}%
                               </span>
                             </div>
@@ -327,3 +320,4 @@ export const AnalysisHistoryPanel: React.FC<AnalysisHistoryPanelProps> = ({
     </div>
   );
 };
+

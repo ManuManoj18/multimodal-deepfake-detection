@@ -4,11 +4,11 @@ import {
   AlertTriangle, 
   ShieldAlert, 
   HelpCircle, 
-  TrendingDown, 
   Scale, 
-  Fingerprint
+  Fingerprint,
+  Info
 } from 'lucide-react';
-import { FusionResult, DecisionCategory, ProposedFinalClass } from '../types/detection';
+import { FusionResult, ProposedFinalClass } from '../types/detection';
 
 interface DecisionPanelProps {
   fusion: FusionResult | null;
@@ -18,8 +18,8 @@ interface DecisionPanelProps {
 export const DecisionPanel: React.FC<DecisionPanelProps> = ({ fusion, isLoading }) => {
   if (!fusion && !isLoading) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center text-slate-400">
-        <p className="text-sm">Awaiting video frame input to trigger disagreement-aware fusion analysis.</p>
+      <div className="bg-[#181b21] border border-[#2d333b] rounded-lg p-5 text-center text-[#8b949e]">
+        <p className="text-sm">Awaiting live video input to run disagreement-aware multimodal analysis.</p>
       </div>
     );
   }
@@ -31,202 +31,210 @@ export const DecisionPanel: React.FC<DecisionPanelProps> = ({ fusion, isLoading 
     'SUSPICIOUS'
   );
 
-  // Visual Theme Configuration based on Category
-  const decisionConfigs: Record<ProposedFinalClass, {
+  // Clean, high-contrast verdict configuration
+  const verdictConfigs: Record<ProposedFinalClass, {
     label: string;
     sublabel: string;
-    bgClass: string;
-    badgeBg: string;
-    icon: any;
+    badge: string;
+    borderColor: string;
     accentColor: string;
-    badgeText: string;
+    statusBg: string;
+    statusText: string;
+    icon: React.ComponentType<{ className?: string }>;
   }> = {
     'LIVE / AUTHENTIC': {
-      label: 'LIVE / AUTHENTIC',
-      sublabel: 'Biometric Authenticity Verified with Modality Agreement',
-      bgClass: 'bg-emerald-950/30 border-emerald-500/40 text-emerald-400',
-      badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+      label: 'Live / Authentic',
+      sublabel: 'Biometric authenticity verified with concordance across all 4 detection channels',
+      badge: 'Concordant Authentic',
+      borderColor: 'border-emerald-500/40',
+      accentColor: '#2ea043',
+      statusBg: 'bg-emerald-500/10 border-emerald-500/30',
+      statusText: 'text-emerald-400',
       icon: CheckCircle2,
-      accentColor: '#10b981',
-      badgeText: 'Low Anomaly • High Agreement'
     },
     'DEEPFAKE / MANIPULATED': {
-      label: 'DEEPFAKE / MANIPULATED',
-      sublabel: 'Neural Synthesis & Boundary Artifacts Detected',
-      bgClass: 'bg-rose-950/30 border-rose-500/40 text-rose-400',
-      badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+      label: 'Deepfake Manipulation Detected',
+      sublabel: 'High-frequency spectral anomalies and facial landmark incoherence identified',
+      badge: 'Synthetic Artifacts Flagged',
+      borderColor: 'border-rose-500/40',
+      accentColor: '#da3633',
+      statusBg: 'bg-rose-500/10 border-rose-500/30',
+      statusText: 'text-rose-400',
       icon: AlertTriangle,
-      accentColor: '#ef4444',
-      badgeText: 'Frequency & Landmark Anomaly'
     },
     'PRESENTATION_ATTACK / SPOOF': {
-      label: 'PRESENTATION_ATTACK / SPOOF',
-      sublabel: 'Non-Living Medium (Screen Replay / Print Photo)',
-      bgClass: 'bg-amber-950/30 border-amber-500/40 text-amber-400',
-      badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+      label: 'Presentation Attack / Spoof',
+      sublabel: 'Liveness signals missing (screen replay, print photo, or synthetic mask profile)',
+      badge: 'Non-Living Medium',
+      borderColor: 'border-amber-500/40',
+      accentColor: '#d29922',
+      statusBg: 'bg-amber-500/10 border-amber-500/30',
+      statusText: 'text-amber-400',
       icon: ShieldAlert,
-      accentColor: '#f59e0b',
-      badgeText: 'Texture & Liveness Anomaly'
     },
     'SUSPICIOUS': {
-      label: 'SUSPICIOUS (DISAGREEMENT DETECTED)',
-      sublabel: 'Inter-modality contradiction or anomaly uncertainty flagged',
-      bgClass: 'bg-purple-950/40 border-purple-500/50 text-purple-300 shadow-purple-950/30 shadow-lg',
-      badgeBg: 'bg-purple-500/20 text-purple-200 border-purple-500/30',
+      label: 'Suspicious (Disagreement Detected)',
+      sublabel: 'Contradiction across detection channels — confidence penalized by entropy weighting',
+      badge: 'Modality Conflict',
+      borderColor: 'border-amber-500/40',
+      accentColor: '#d29922',
+      statusBg: 'bg-amber-500/10 border-amber-500/30',
+      statusText: 'text-amber-400',
       icon: HelpCircle,
-      accentColor: '#a855f7',
-      badgeText: 'Contradiction • Confidence Penalized'
     },
     'INSUFFICIENT_DATA': {
-      label: 'INSUFFICIENT_DATA',
-      sublabel: 'Degraded sensor tracking or low calibrated confidence',
-      bgClass: 'bg-slate-900/60 border-slate-700/50 text-slate-300',
-      badgeBg: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+      label: 'Awaiting Frame Calibration',
+      sublabel: 'Insufficient sensor data or face tracking calibration in progress',
+      badge: 'Calibrating',
+      borderColor: 'border-[#30363d]',
+      accentColor: '#8b949e',
+      statusBg: 'bg-[#21262d] border-[#30363d]',
+      statusText: 'text-[#8b949e]',
       icon: HelpCircle,
-      accentColor: '#64748b',
-      badgeText: 'Awaiting Clear Input'
     }
   };
 
-  const currentConfig = decisionConfigs[finalClass] || decisionConfigs['SUSPICIOUS'];
-  const IconComponent = currentConfig.icon;
+  const config = verdictConfigs[finalClass] || verdictConfigs['SUSPICIOUS'];
+  const Icon = config.icon;
 
-  const calibratedConfPct = fusion ? Math.round(fusion.calibratedConfidence * 100) : 0;
-  const rawConfPct = fusion ? Math.round(fusion.rawConfidence * 100) : 0;
-  const varianceVal = fusion ? fusion.disagreementMetrics.interModalityVariance.toFixed(4) : '0.0000';
-  const conflictEntropyPct = fusion ? Math.round(fusion.disagreementMetrics.conflictEntropy * 100) : 0;
+  const anomalyScore = fusion ? fusion.weightedSpoofScore : 0;
+  const calibratedConf = fusion ? Math.round(fusion.calibratedConfidence * 100) : 0;
+  const rawConf = fusion ? Math.round(fusion.rawConfidence * 100) : 0;
+  const variance = fusion ? fusion.disagreementMetrics.interModalityVariance.toFixed(4) : '0.0000';
+  const conflictEntropy = fusion ? Math.round(fusion.disagreementMetrics.conflictEntropy * 100) : 0;
+  const isConflict = fusion?.disagreementMetrics.isDisagreementTriggered;
 
   return (
-    <div className={`rounded-xl border p-5 transition-all duration-300 relative overflow-hidden ${currentConfig.bgClass}`}>
-      {/* Subtle background glow */}
-      <div 
-        className="absolute -right-20 -top-20 w-60 h-60 rounded-full blur-3xl opacity-20 pointer-events-none"
-        style={{ backgroundColor: currentConfig.accentColor }}
-      />
+    <div className={`bg-[#181b21] border ${config.borderColor} rounded-lg p-5 sm:p-6 shadow-md transition-all`}>
+      {/* Top Banner: Verdict & Primary Metric */}
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-[#2d333b]">
+        {/* Left: Prominent Decision & Description */}
+        <div className="space-y-2 flex-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-[#8b949e] uppercase tracking-wider">
+              Fusion Decision Output
+            </span>
+            <span className={`px-2 py-0.5 rounded text-xs font-medium border ${config.statusBg} ${config.statusText}`}>
+              {config.badge}
+            </span>
+          </div>
 
-      <div className="relative z-10">
-        {/* Header with Category & Academic Tag */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-slate-800/80">
           <div className="flex items-center gap-3">
-            <div className={`p-2.5 rounded-lg border ${currentConfig.badgeBg}`}>
-              <IconComponent className="w-6 h-6" />
+            <div className={`p-2 rounded-md ${config.statusBg} ${config.statusText} shrink-0`}>
+              <Icon className="w-6 h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono tracking-wider uppercase text-slate-400">
-                  DISAGREEMENT-AWARE FUSED DECISION
-                </span>
-                <span className={`px-2 py-0.5 text-[11px] font-mono font-semibold rounded border ${currentConfig.badgeBg}`}>
-                  {currentConfig.badgeText}
-                </span>
-              </div>
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white font-mono mt-0.5">
-                {currentConfig.label}
-              </h2>
-              <p className="text-xs text-slate-300 font-sans mt-0.5">
-                {currentConfig.sublabel}
-              </p>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#f0f2f5] tracking-tight">
+              {config.label}
+            </h2>
+          </div>
+
+          <p className="text-sm text-[#8b949e] leading-relaxed max-w-2xl">
+            {config.sublabel}
+          </p>
+        </div>
+
+        {/* Right: Large Score Readout Box */}
+        <div className="flex items-stretch gap-3 bg-[#111317] border border-[#2d333b] p-3 rounded-lg self-start sm:self-auto shrink-0">
+          <div className="text-left pr-3 border-r border-[#242932]">
+            <span className="text-[11px] text-[#8b949e] block font-medium">Anomaly Index</span>
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className={`text-2xl font-bold font-mono ${config.statusText}`}>
+                {fusion ? (anomalyScore * 100).toFixed(1) : '--'}
+              </span>
+              <span className="text-xs text-[#8b949e] font-mono">%</span>
             </div>
           </div>
 
-          {/* Quick Anomaly Metric */}
-          <div className="flex items-center gap-4 bg-slate-950/70 border border-slate-800/80 px-3.5 py-2 rounded-lg font-mono self-start sm:self-auto">
-            <div>
-              <span className="text-[10px] text-slate-400 block uppercase">Fused Anomaly Score</span>
-              <span className="text-sm font-bold text-white">
-                {fusion ? (fusion.weightedSpoofScore * 100).toFixed(1) + '%' : '--'}
-              </span>
-            </div>
-            <div className="w-px h-7 bg-slate-800" />
-            <div>
-              <span className="text-[10px] text-slate-400 block uppercase">Modality σ²</span>
-              <span className={`text-sm font-bold ${fusion?.disagreementMetrics.isDisagreementTriggered ? 'text-purple-400' : 'text-slate-300'}`}>
-                {varianceVal}
+          <div className="text-left pl-1">
+            <span className="text-[11px] text-[#8b949e] block font-medium">Modality σ²</span>
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className={`text-base font-bold font-mono ${isConflict ? 'text-amber-400' : 'text-[#d0d7de]'}`}>
+                {variance}
               </span>
             </div>
           </div>
         </div>
-
-        {/* Confidence & Disagreement Indicators Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-4">
-          {/* 1. Calibrated Confidence */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-mono text-slate-300 flex items-center gap-1.5">
-                <Fingerprint className="w-3.5 h-3.5 text-cyan-400" />
-                Calibrated Confidence
-              </span>
-              <span className="text-sm font-mono font-bold text-white">{calibratedConfPct}%</span>
-            </div>
-            <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-              <div 
-                className="h-full rounded-full transition-all duration-300"
-                style={{ 
-                  width: `${calibratedConfPct}%`, 
-                  backgroundColor: currentConfig.accentColor 
-                }}
-              />
-            </div>
-            <div className="flex justify-between items-center mt-1.5 text-[10px] font-mono text-slate-400">
-              <span>Raw Mean: {rawConfPct}%</span>
-              <span>Penalty: {fusion ? Math.round((1 - fusion.disagreementMetrics.penaltyFactor) * 100) : 0}%</span>
-            </div>
-          </div>
-
-          {/* 2. Inter-Modality Disagreement Conflict Metric */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-mono text-slate-300 flex items-center gap-1.5">
-                <Scale className="w-3.5 h-3.5 text-purple-400" />
-                Disagreement Conflict (H)
-              </span>
-              <span className="text-sm font-mono font-bold text-purple-300">
-                {conflictEntropyPct}%
-              </span>
-            </div>
-            <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-              <div 
-                className={`h-full rounded-full transition-all duration-300 ${
-                  fusion?.disagreementMetrics.isDisagreementTriggered 
-                    ? 'bg-purple-500 animate-pulse' 
-                    : 'bg-indigo-400'
-                }`}
-                style={{ width: `${Math.min(100, conflictEntropyPct)}%` }}
-              />
-            </div>
-            <div className="flex justify-between items-center mt-1.5 text-[10px] font-mono text-slate-400">
-              <span>Level: {fusion?.disagreementMetrics.disagreementLevel || 'LOW'}</span>
-              <span>Max Δ: {fusion ? (fusion.disagreementMetrics.maxPairwiseDiff * 100).toFixed(0) + '%' : '0%'}</span>
-            </div>
-          </div>
-
-          {/* 3. Disagreement Penalty Impact */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-mono text-slate-300 flex items-center gap-1.5">
-                <TrendingDown className="w-3.5 h-3.5 text-amber-400" />
-                Disagreement Attenuation
-              </span>
-              <span className="text-sm font-mono font-bold text-amber-400">
-                {fusion ? `${(fusion.disagreementMetrics.penaltyFactor * 100).toFixed(0)}% Retained` : '100%'}
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400 leading-snug">
-              {fusion?.disagreementMetrics.isDisagreementTriggered
-                ? 'High variance penalizes confidence to prevent false certainty.'
-                : 'Modules demonstrate concordant evidence; confidence retained.'}
-            </p>
-          </div>
-        </div>
-
-        {/* Scientific Rationale Statement */}
-        {fusion && (
-          <div className="mt-3.5 px-3.5 py-2.5 rounded-lg bg-slate-950/80 border border-slate-800/90 text-xs font-mono text-slate-300 flex items-start gap-2.5">
-            <span className="text-indigo-400 font-bold uppercase shrink-0">Rationale:</span>
-            <span className="text-slate-300 leading-relaxed font-sans">{fusion.decisionRationale}</span>
-          </div>
-        )}
       </div>
+
+      {/* Metric Breakdown Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-5">
+        {/* 1. Calibrated Confidence */}
+        <div className="bg-[#111317] border border-[#242932] rounded-md p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[#d0d7de] font-medium flex items-center gap-1.5">
+              <Fingerprint className="w-3.5 h-3.5 text-amber-400" />
+              Calibrated Confidence
+            </span>
+            <span className="font-mono font-bold text-[#f0f2f5]">{calibratedConf}%</span>
+          </div>
+
+          <div className="w-full bg-[#21262d] rounded-full h-1.5 overflow-hidden">
+            <div 
+              className="h-full rounded-full transition-all bg-amber-500"
+              style={{ width: `${calibratedConf}%` }}
+            />
+          </div>
+
+          <div className="flex justify-between text-[11px] text-[#8b949e] font-mono">
+            <span>Raw mean: {rawConf}%</span>
+            <span>Penalty: {fusion ? Math.round((1 - fusion.disagreementMetrics.penaltyFactor) * 100) : 0}%</span>
+          </div>
+        </div>
+
+        {/* 2. Disagreement Conflict */}
+        <div className="bg-[#111317] border border-[#242932] rounded-md p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[#d0d7de] font-medium flex items-center gap-1.5">
+              <Scale className="w-3.5 h-3.5 text-amber-400" />
+              Modality Conflict (H)
+            </span>
+            <span className={`font-mono font-bold ${isConflict ? 'text-amber-400' : 'text-[#d0d7de]'}`}>
+              {conflictEntropy}%
+            </span>
+          </div>
+
+          <div className="w-full bg-[#21262d] rounded-full h-1.5 overflow-hidden">
+            <div 
+              className={`h-full rounded-full transition-all ${isConflict ? 'bg-amber-500' : 'bg-[#388bfd]'}`}
+              style={{ width: `${Math.min(100, conflictEntropy)}%` }}
+            />
+          </div>
+
+          <div className="flex justify-between text-[11px] text-[#8b949e] font-mono">
+            <span>Level: {fusion?.disagreementMetrics.disagreementLevel || 'LOW'}</span>
+            <span>Max spread: {fusion ? (fusion.disagreementMetrics.maxPairwiseDiff * 100).toFixed(0) + '%' : '0%'}</span>
+          </div>
+        </div>
+
+        {/* 3. Weighting Attenuation */}
+        <div className="bg-[#111317] border border-[#242932] rounded-md p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[#d0d7de] font-medium flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 text-amber-400" />
+              Confidence Retention
+            </span>
+            <span className="font-mono font-bold text-amber-400">
+              {fusion ? `${(fusion.disagreementMetrics.penaltyFactor * 100).toFixed(0)}%` : '100%'}
+            </span>
+          </div>
+          <p className="text-xs text-[#8b949e] leading-snug">
+            {isConflict
+              ? 'Inter-modality variance triggers uncertainty penalty to prevent false certainty.'
+              : 'All 4 modalities show concordant signals; confidence is fully retained.'}
+          </p>
+        </div>
+      </div>
+
+      {/* Rationale Note */}
+      {fusion?.decisionRationale && (
+        <div className="mt-4 p-3 rounded-md bg-[#111317] border border-[#242932] text-xs text-[#d0d7de] flex items-start gap-2">
+          <span className="text-amber-400 font-semibold uppercase tracking-wider shrink-0">Rationale:</span>
+          <p className="text-[#8b949e] leading-relaxed">
+            {fusion.decisionRationale}
+          </p>
+        </div>
+      )}
     </div>
   );
 };
+

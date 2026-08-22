@@ -1,107 +1,123 @@
 import React from 'react';
 import { 
-  ShieldAlert, 
+  ShieldCheck, 
   Cpu, 
-  Settings2, 
-  BookOpen, 
-  Activity, 
-  Layers
+  Activity,
+  Layers,
+  Clock,
+  Network,
+  Sliders
 } from 'lucide-react';
 import { SystemConfig } from '../types/detection';
 
+export type ActiveTabKey = 'live' | 'modalities' | 'history' | 'architecture' | 'settings';
+
 interface HeaderProps {
+  activeTab?: ActiveTabKey;
+  onSelectTab?: (tab: ActiveTabKey) => void;
+  onOpenSettings?: () => void;
+  onOpenAcademicModal?: () => void;
   systemHealth: { online: boolean; engine: string; details: any };
   fps: number;
   config: SystemConfig;
-  onOpenSettings: () => void;
-  onOpenAcademicModal: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  activeTab = 'live',
+  onSelectTab,
+  onOpenSettings,
+  onOpenAcademicModal,
   systemHealth,
   fps,
-  config,
-  onOpenSettings,
-  onOpenAcademicModal
+  config
 }) => {
+  const tabs: { key: ActiveTabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { key: 'live', label: 'Live Analysis', icon: Activity },
+    { key: 'modalities', label: 'Modalities', icon: Layers },
+    { key: 'history', label: 'History', icon: Clock },
+    { key: 'architecture', label: 'Architecture', icon: Network },
+    { key: 'settings', label: 'Settings', icon: Sliders },
+  ];
+
+  const handleTabClick = (tabKey: ActiveTabKey) => {
+    if (tabKey === 'settings') {
+      if (onOpenSettings) {
+        onOpenSettings();
+      }
+      if (onSelectTab) {
+        onSelectTab(tabKey);
+      }
+    } else {
+      if (onSelectTab) {
+        onSelectTab(tabKey);
+      }
+    }
+  };
+
   return (
-    <header className="w-full bg-slate-900/90 backdrop-blur-md border-b border-slate-800 text-slate-100 sticky top-0 z-30 px-4 lg:px-8 py-3.5 shadow-xl">
+    <header className="w-full bg-[#14171d] border-b border-[#242932] text-[#f0f2f5] sticky top-0 z-30 px-4 lg:px-8 py-2.5">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-        {/* Project Branding & Academic Label */}
+        {/* Brand & Subtitle */}
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-gradient-to-tr from-indigo-950 via-slate-900 to-indigo-900 border border-indigo-500/30 text-indigo-400 shadow-inner flex items-center justify-center">
-            <ShieldAlert className="w-6 h-6 text-indigo-400" />
+          <div className="w-8 h-8 rounded bg-[#1c212a] border border-[#2d3542] text-amber-400 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-4 h-4" />
           </div>
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2 font-mono">
-                MULTIMODAL FUSION NETWORK (HYBRID AI)
-              </h1>
-              <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-mono">
-                SDG No. 9
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold tracking-tight text-[#f0f2f5]">
+                Multimodal Fusion Network
+              </span>
+              <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#1c212a] text-[#8b949e] border border-[#2d3542]">
+                v2.4
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-medium">
-              Real-Time Spoofing &amp; Deepfake Detection • Disagreement-Aware Fusion Across 4 Modalities
+            <p className="text-xs text-[#8b949e]">
+              Disagreement-aware deepfake &amp; biometric spoof detection
             </p>
           </div>
         </div>
 
-        {/* Real-time Status Telemetry & Controls */}
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 self-stretch md:self-auto justify-between md:justify-end">
-          {/* Academic Formulation Documentation Button */}
-          <button
-            id="academic-info-btn"
-            onClick={onOpenAcademicModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-md active:scale-95 cursor-pointer font-mono"
-            title="View Full Academic Research Dossier, Literature Survey, and Architecture Flowcharts"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Research Dossier</span>
-          </button>
+        {/* Center Tab Navigation */}
+        <nav className="flex items-center gap-1 bg-[#0f1115] p-1 rounded-lg border border-[#242932] self-stretch md:self-auto overflow-x-auto">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => handleTabClick(tab.key)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-[#21262d] text-amber-400 border border-[#30363d] shadow-sm'
+                    : 'text-[#8b949e] hover:text-[#f0f2f5] hover:bg-[#181b21]'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-amber-400' : 'text-[#8b949e]'}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-          {/* Engine Indicator */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-xs font-mono">
-            <Cpu className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-slate-400">Engine:</span>
-            <span className="text-slate-200 font-semibold">
-              {config.backendMode === 'python_fastapi' ? 'Python (Flask/CV)' : 'Express/SQLite'}
+        {/* Right Status (Max 2 indicators) */}
+        <div className="hidden sm:flex items-center gap-2 text-xs">
+          {/* Status Indicator */}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#181b21] border border-[#242932] text-[#8b949e]">
+            <span className={`w-1.5 h-1.5 rounded-full ${systemHealth.online ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+            <span className="text-[#8b949e]">Engine:</span>
+            <span className="text-[#d0d7de] font-medium">
+              {config.backendMode === 'python_fastapi' ? 'Python CV' : 'Full-Stack'}
             </span>
           </div>
 
-          {/* System Health Pill */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-xs font-mono">
-            <span className="relative flex h-2 w-2">
-              {systemHealth.online && (
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              )}
-              <span className={`relative inline-flex rounded-full h-2 w-2 ${systemHealth.online ? 'bg-emerald-500' : 'bg-red-500'}`}></span>
-            </span>
-            <span className="text-slate-400">Status:</span>
-            <span className={systemHealth.online ? 'text-emerald-400 font-semibold' : 'text-red-400 font-semibold'}>
-              {systemHealth.online ? 'ONLINE' : 'DISCONNECTED'}
-            </span>
+          {/* FPS Indicator */}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#181b21] border border-[#242932] text-[#8b949e]">
+            <span>Rate:</span>
+            <span className="text-amber-400 font-mono font-medium">{fps.toFixed(0)} fps</span>
           </div>
-
-          {/* Live FPS Counter */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-xs font-mono">
-            <Activity className="w-3.5 h-3.5 text-amber-400" />
-            <span className="text-slate-400">Proc:</span>
-            <span className="text-amber-400 font-bold">{fps.toFixed(0)} FPS</span>
-          </div>
-
-          {/* System Settings Button */}
-          <button
-            id="system-settings-btn"
-            onClick={onOpenSettings}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-all border border-slate-700 hover:border-slate-600 active:scale-95 cursor-pointer"
-            title="Configure Fusion Weights & Conflict Thresholds"
-          >
-            <Settings2 className="w-3.5 h-3.5 text-cyan-300" />
-            <span className="hidden sm:inline">Settings</span>
-          </button>
         </div>
       </div>
     </header>
   );
 };
+

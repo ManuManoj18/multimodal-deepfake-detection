@@ -6,11 +6,7 @@ import {
   Camera, 
   Download, 
   Activity, 
-  ShieldCheck, 
-  Lock, 
-  Check, 
-  Layers,
-  FileSpreadsheet
+  FileText
 } from 'lucide-react';
 import { SystemConfig } from '../types/detection';
 
@@ -29,9 +25,7 @@ interface ActionBarProps {
 
 export const ActionBar: React.FC<ActionBarProps> = ({
   isAnalyzing,
-  isStreaming,
   fps,
-  config,
   onStartAnalysis,
   onStopAnalysis,
   onReset,
@@ -40,101 +34,86 @@ export const ActionBar: React.FC<ActionBarProps> = ({
   onExportMarkdown
 }) => {
   return (
-    <div id="master-action-bar" className="bg-slate-900/95 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
-      {/* Left: Primary Analysis & Stream Control Actions */}
+    <div id="master-action-bar" className="bg-[#181b21] border border-[#2d333b] rounded-lg p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      {/* Left: Stream & Scan Actions */}
       <div className="flex flex-wrap items-center gap-2">
-        {/* Start Analysis Button */}
-        <button
-          onClick={onStartAnalysis}
-          disabled={isAnalyzing}
-          className={`px-4 py-2 rounded-lg font-mono text-xs font-bold flex items-center gap-2 transition-all shadow-md ${
-            isAnalyzing
-              ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 cursor-default ring-2 ring-emerald-500/20'
-              : 'bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95'
-          }`}
-          title="Start continuous pipeline analysis on live sensor or virtual stream"
-        >
-          <Play className={`w-4 h-4 ${isAnalyzing ? 'fill-emerald-400' : ''}`} />
-          <span>{isAnalyzing ? 'Analysis Running' : 'Start Analysis'}</span>
-          {isAnalyzing && (
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          )}
-        </button>
+        {/* Toggle Analysis (Start/Stop) */}
+        {isAnalyzing ? (
+          <button
+            onClick={onStopAnalysis}
+            className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-[#21262d] hover:bg-[#2c333e] text-amber-400 border border-[#373e48] transition-colors flex items-center gap-1.5 cursor-pointer"
+            title="Pause real-time continuous scan"
+          >
+            <Pause className="w-3.5 h-3.5" />
+            <span>Pause Scan</span>
+          </button>
+        ) : (
+          <button
+            onClick={onStartAnalysis}
+            className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-amber-500 hover:bg-amber-400 text-[#111317] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+            title="Start continuous scanning on video stream"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>Resume Scan</span>
+          </button>
+        )}
 
-        {/* Stop Analysis Button */}
-        <button
-          onClick={onStopAnalysis}
-          disabled={!isAnalyzing}
-          className={`px-4 py-2 rounded-lg font-mono text-xs font-bold flex items-center gap-2 transition-all ${
-            !isAnalyzing
-              ? 'bg-slate-950 text-slate-500 border border-slate-800 cursor-not-allowed'
-              : 'bg-amber-600 hover:bg-amber-500 text-white active:scale-95 shadow-md'
-          }`}
-          title="Pause real-time continuous analysis"
-        >
-          <Pause className="w-4 h-4" />
-          <span>Stop Analysis</span>
-        </button>
-
-        {/* Reset Button */}
+        {/* Reset State */}
         <button
           onClick={onReset}
-          className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg font-mono text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-colors active:scale-95"
-          title="Reset telemetry counters, rolling buffers, and analysis state"
+          className="px-3 py-1.5 rounded-md text-xs font-medium bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] border border-[#30363d] transition-colors flex items-center gap-1.5 cursor-pointer"
+          title="Reset rolling buffers and history"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#8b949e]" />
           <span>Reset</span>
         </button>
 
-        <div className="h-6 w-px bg-slate-800 hidden sm:block mx-1" />
+        <div className="h-4 w-px bg-[#2d333b] hidden sm:block mx-1" />
 
-        {/* Capture Evidence Button */}
+        {/* Capture Snapshot */}
         <button
           onClick={onCaptureEvidence}
-          className="px-3.5 py-2 bg-indigo-950/60 hover:bg-indigo-900/80 text-indigo-300 hover:text-white rounded-lg font-mono text-xs font-bold flex items-center gap-2 border border-indigo-500/40 transition-all shadow-sm active:scale-95"
-          title="Snapshot current frame & freeze multimodal evidence for forensic inspection"
+          className="px-3 py-1.5 rounded-md text-xs font-medium bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] border border-[#30363d] transition-colors flex items-center gap-1.5 cursor-pointer"
+          title="Capture snapshot frame and inspect modal evidence"
         >
-          <Camera className="w-4 h-4 text-indigo-400" />
-          <span>Capture Evidence</span>
+          <Camera className="w-3.5 h-3.5 text-amber-400" />
+          <span>Capture Frame</span>
         </button>
 
-        {/* Export Analysis Report Dropdown / Buttons */}
+        {/* Export Reports */}
         <div className="flex items-center gap-1">
           <button
             onClick={onExportReport}
-            className="px-3.5 py-2 bg-cyan-950/60 hover:bg-cyan-900/80 text-cyan-300 hover:text-white rounded-lg font-mono text-xs font-bold flex items-center gap-2 border border-cyan-500/40 transition-all shadow-sm active:scale-95"
-            title="Export complete analysis report as JSON bundle"
+            className="px-3 py-1.5 rounded-md text-xs font-medium bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] border border-[#30363d] transition-colors flex items-center gap-1.5 cursor-pointer"
+            title="Export forensic JSON report"
           >
-            <Download className="w-4 h-4 text-cyan-400" />
-            <span>Export Report (JSON)</span>
+            <Download className="w-3.5 h-3.5 text-[#8b949e]" />
+            <span>Export JSON</span>
           </button>
 
           <button
             onClick={onExportMarkdown}
-            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition-colors"
-            title="Export Academic Markdown Report (.md)"
+            className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] border border-[#30363d] transition-colors flex items-center gap-1 cursor-pointer"
+            title="Export Markdown summary"
           >
-            <FileSpreadsheet className="w-4 h-4 text-slate-300" />
+            <FileText className="w-3.5 h-3.5 text-[#8b949e]" />
           </button>
         </div>
       </div>
 
-      {/* Right: Live Telemetry Status & Privacy Compliance Indicators */}
-      <div className="flex items-center gap-3 font-mono text-xs text-slate-400">
-        {/* Processing FPS */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-950 border border-slate-800">
-          <Activity className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="text-slate-400">FPS:</span>
-          <span className="text-white font-bold">{fps}</span>
+      {/* Right: Live Diagnostics */}
+      <div className="flex items-center gap-3 text-xs text-[#8b949e]">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#111317] border border-[#242932]">
+          <Activity className="w-3.5 h-3.5 text-amber-400" />
+          <span>Sensor:</span>
+          <span className="text-[#f0f2f5] font-mono font-medium">{fps.toFixed(0)} FPS</span>
         </div>
 
-        {/* Privacy Guard Indicator */}
-        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-950 border border-slate-800 text-[11px]">
-          <Lock className="w-3 h-3 text-indigo-400" />
-          <span className="text-slate-400">Privacy:</span>
-          <span className="text-emerald-400 font-semibold">Ephemeral In-Memory</span>
-        </div>
+        <span className="hidden md:inline text-[11px] text-[#8b949e]">
+          Buffer: In-memory (Zero external telemetry transmission)
+        </span>
       </div>
     </div>
   );
 };
+

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Header } from './components/Header';
+import { Header, ActiveTabKey } from './components/Header';
 import { PipelineFlowHeader } from './components/PipelineFlowHeader';
 import { ActionBar } from './components/ActionBar';
 import { CameraPanel } from './components/CameraPanel';
@@ -60,6 +60,9 @@ interface TelemetryPoint {
 }
 
 export default function App() {
+  // Navigation & Tab State
+  const [activeTab, setActiveTab] = useState<ActiveTabKey>('live');
+
   // System Configuration & Streaming State
   const [config, setConfig] = useState<SystemConfig>(DEFAULT_CONFIG);
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
@@ -284,9 +287,17 @@ export default function App() {
   const activeDecision: DecisionCategory = currentAnalysis?.fusion.decision || 'GENUINE_LIVE';
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-indigo-500 selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#0d0f12] text-[#f0f2f5] font-sans selection:bg-amber-500/30 selection:text-amber-200 flex flex-col">
       {/* Top Academic Header */}
       <Header
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          if (tab === 'settings') {
+            setIsSettingsOpen(true);
+          } else {
+            setActiveTab(tab);
+          }
+        }}
         systemHealth={systemHealth}
         fps={fps}
         config={config}
@@ -296,196 +307,205 @@ export default function App() {
 
       {/* Main Research Cockpit */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-        {/* 1. End-to-End Pipeline Visualization Flow Header */}
-        <PipelineFlowHeader
-          currentAnalysis={currentAnalysis}
-          isStreaming={isStreaming}
-        />
+        {/* Tab 1: LIVE ANALYSIS VIEW */}
+        {activeTab === 'live' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            {/* Master Interactive Action & Control Bar */}
+            <ActionBar
+              isAnalyzing={isAnalyzing}
+              isStreaming={isStreaming}
+              fps={fps}
+              config={config}
+              onStartAnalysis={() => {
+                setIsAnalyzing(true);
+                if (!isStreaming) setIsStreaming(true);
+              }}
+              onStopAnalysis={() => setIsAnalyzing(false)}
+              onReset={handleReset}
+              onCaptureEvidence={() => handleCaptureEvidence()}
+              onExportReport={() => ReportExportService.exportJsonReport(currentAnalysis, historyEntries, config)}
+              onExportMarkdown={() => ReportExportService.exportMarkdownReport(currentAnalysis, historyEntries, config)}
+            />
 
-        {/* 1b. Architecture Diagrams Collapsible Toggle Strip */}
-        <div className="flex items-center justify-between p-3 bg-slate-900/90 border border-slate-800 rounded-xl">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="text-xs font-mono font-bold text-white uppercase">
-              System Architecture &amp; Execution Diagrams (Diagram 1 &amp; 2)
-            </span>
-            <span className="text-[10px] text-slate-400 font-mono hidden md:inline">
-              • Media Preprocessing → 4-Modality Extraction → Disagreement-Aware Fusion Core → SQLite Logs
-            </span>
+            {/* Top Split: Live Camera & Disagreement Matrix (Left) + Fused Decision & 4 Modalities (Right) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* LEFT COLUMN (5 Cols): Live Sensor & Disagreement Matrix */}
+              <div className="lg:col-span-5 space-y-6">
+                <CameraPanel
+                  isStreaming={isStreaming}
+                  isAutoAnalyzing={isAnalyzing}
+                  activeDecision={activeDecision}
+                  showMeshOverlay={config.showMeshOverlay}
+                  landmarkResult={currentAnalysis?.modalities.landmark || null}
+                  livenessResult={currentAnalysis?.modalities.liveness || null}
+                  onToggleStream={() => setIsStreaming(prev => !prev)}
+                  onToggleAutoAnalyze={() => setIsAnalyzing(prev => !prev)}
+                  onCaptureFrame={(img) => {
+                    setCapturedImageData(img);
+                    processFrame(img);
+                    handleCaptureEvidence(img);
+                  }}
+                  onAutoScanFrame={processFrame}
+                  onSelectSample={handleSelectSample}
+                  onToggleMesh={() => setConfig(c => ({ ...c, showMeshOverlay: !c.showMeshOverlay }))}
+                  analyzeIntervalMs={config.analyzeIntervalMs}
+                />
+
+                <DisagreementMatrix
+                  metrics={currentAnalysis?.fusion.disagreementMetrics || null}
+                  weights={config.weights}
+                  conflictThreshold={config.conflictThreshold}
+                />
+              </div>
+
+              {/* RIGHT COLUMN (7 Cols): Decision Center & 4 Analysis Modalities */}
+              <div className="lg:col-span-7 space-y-6">
+                <DecisionPanel
+                  fusion={currentAnalysis?.fusion || null}
+                  isLoading={isLoading}
+                />
+
+                <VisualExplanationCard
+                  currentAnalysis={currentAnalysis}
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <AnalysisCard
+                    result={currentAnalysis?.modalities.texture || null}
+                    weight={config.weights.texture}
+                    isLoading={isLoading}
+                  />
+
+                  <AnalysisCard
+                    result={currentAnalysis?.modalities.frequency || null}
+                    weight={config.weights.frequency}
+                    isLoading={isLoading}
+                  />
+
+                  <AnalysisCard
+                    result={currentAnalysis?.modalities.liveness || null}
+                    weight={config.weights.liveness}
+                    isLoading={isLoading}
+                  />
+
+                  <AnalysisCard
+                    result={currentAnalysis?.modalities.landmark || null}
+                    weight={config.weights.landmark}
+                    isLoading={isLoading}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Rolling Telemetry & Metric Distribution */}
+            <TelemetryCharts
+              modalities={currentAnalysis?.modalities || null}
+              history={telemetryHistory}
+            />
           </div>
+        )}
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowArchitectureView(prev => !prev)}
-              className="px-3 py-1 text-xs font-mono font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 hover:border-slate-600 transition-all cursor-pointer"
-            >
-              {showArchitectureView ? 'Hide Diagrams' : 'View Architecture Flow (Diagram 1 & 2)'}
-            </button>
-            <button
-              onClick={() => setIsAcademicModalOpen(true)}
-              className="px-3 py-1 text-xs font-mono font-semibold rounded-lg bg-indigo-600/90 hover:bg-indigo-500 text-white transition-all cursor-pointer hidden sm:inline"
-            >
-              Literature Survey &amp; Dossier
-            </button>
+        {/* Tab 2: MODALITIES DEEP-DIVE */}
+        {activeTab === 'modalities' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <DisagreementFusionPanel
+              fusionResult={currentAnalysis?.fusion || null}
+              liveModalities={currentAnalysis?.modalities || null}
+            />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-5">
+                <DisagreementMatrix
+                  metrics={currentAnalysis?.fusion.disagreementMetrics || null}
+                  weights={config.weights}
+                  conflictThreshold={config.conflictThreshold}
+                />
+              </div>
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <AnalysisCard
+                  result={currentAnalysis?.modalities.texture || null}
+                  weight={config.weights.texture}
+                  isLoading={isLoading}
+                />
+                <AnalysisCard
+                  result={currentAnalysis?.modalities.frequency || null}
+                  weight={config.weights.frequency}
+                  isLoading={isLoading}
+                />
+                <AnalysisCard
+                  result={currentAnalysis?.modalities.liveness || null}
+                  weight={config.weights.liveness}
+                  isLoading={isLoading}
+                />
+                <AnalysisCard
+                  result={currentAnalysis?.modalities.landmark || null}
+                  weight={config.weights.landmark}
+                  isLoading={isLoading}
+                />
+              </div>
+            </div>
+
+            <TexturePanel
+              textureResult={currentAnalysis?.modalities.texture || null}
+              capturedImageData={capturedImageData}
+              isLoading={isLoading}
+            />
+
+            <FrequencyPanel
+              frequencyResult={currentAnalysis?.modalities.frequency || null}
+              isLoading={isLoading}
+            />
+
+            <LivenessPanel
+              livenessResult={currentAnalysis?.modalities.liveness || null}
+              isLoading={isLoading}
+            />
           </div>
-        </div>
+        )}
 
-        {/* Embedded Architecture Diagram if toggled */}
-        {showArchitectureView && (
-          <div className="animate-in fade-in duration-200">
+        {/* Tab 3: HISTORICAL AUDIT LOG & TELEMETRY */}
+        {activeTab === 'history' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <AnalysisHistoryPanel
+              history={historyEntries}
+              config={config}
+              onClearHistory={() => setHistoryEntries([])}
+              onInspectEntry={handleInspectEntry}
+              onTogglePrivacyOptIn={() => setConfig(c => ({ ...c, storeSnapshotsInHistory: !c.storeSnapshotsInHistory }))}
+              onExportReport={() => ReportExportService.exportJsonReport(currentAnalysis, historyEntries, config)}
+            />
+
+            <TelemetryCharts
+              modalities={currentAnalysis?.modalities || null}
+              history={telemetryHistory}
+            />
+          </div>
+        )}
+
+        {/* Tab 4: SYSTEM ARCHITECTURE & BLOCK FLOW */}
+        {activeTab === 'architecture' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <PipelineFlowHeader
+              currentAnalysis={currentAnalysis}
+              isStreaming={isStreaming}
+            />
+
             <ArchitectureDiagramView
               currentAnalysis={currentAnalysis}
               isStreaming={isStreaming}
             />
           </div>
         )}
-
-        {/* 2. Master Interactive Action & Control Bar */}
-        <ActionBar
-          isAnalyzing={isAnalyzing}
-          isStreaming={isStreaming}
-          fps={fps}
-          config={config}
-          onStartAnalysis={() => {
-            setIsAnalyzing(true);
-            if (!isStreaming) setIsStreaming(true);
-          }}
-          onStopAnalysis={() => setIsAnalyzing(false)}
-          onReset={handleReset}
-          onCaptureEvidence={() => handleCaptureEvidence()}
-          onExportReport={() => ReportExportService.exportJsonReport(currentAnalysis, historyEntries, config)}
-          onExportMarkdown={() => ReportExportService.exportMarkdownReport(currentAnalysis, historyEntries, config)}
-        />
-
-        {/* 3. Top Split: Live Camera & Disagreement Matrix (Left) + Fused Decision & 4 Modalities (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT COLUMN (5 Cols): Live Sensor & Disagreement Matrix */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Live Camera Viewport & Detection Overlay */}
-            <CameraPanel
-              isStreaming={isStreaming}
-              isAutoAnalyzing={isAnalyzing}
-              activeDecision={activeDecision}
-              showMeshOverlay={config.showMeshOverlay}
-              landmarkResult={currentAnalysis?.modalities.landmark || null}
-              livenessResult={currentAnalysis?.modalities.liveness || null}
-              onToggleStream={() => setIsStreaming(prev => !prev)}
-              onToggleAutoAnalyze={() => setIsAnalyzing(prev => !prev)}
-              onCaptureFrame={(img) => {
-                setCapturedImageData(img);
-                processFrame(img);
-                handleCaptureEvidence(img);
-              }}
-              onAutoScanFrame={processFrame}
-              onSelectSample={handleSelectSample}
-              onToggleMesh={() => setConfig(c => ({ ...c, showMeshOverlay: !c.showMeshOverlay }))}
-              analyzeIntervalMs={config.analyzeIntervalMs}
-            />
-
-            {/* Disagreement-Aware Fusion Pairwise Matrix & Variance Gauge */}
-            <DisagreementMatrix
-              metrics={currentAnalysis?.fusion.disagreementMetrics || null}
-              weights={config.weights}
-              conflictThreshold={config.conflictThreshold}
-            />
-          </div>
-
-          {/* RIGHT COLUMN (7 Cols): Decision Center & 4 Analysis Modalities */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Final Fused Decision Banner */}
-            <DecisionPanel
-              fusion={currentAnalysis?.fusion || null}
-              isLoading={isLoading}
-            />
-
-            {/* Visual Explanation Card: Module-by-Module Reasoning */}
-            <VisualExplanationCard
-              currentAnalysis={currentAnalysis}
-            />
-
-            {/* 4 Complementary Detection Modalities Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* 1. Texture Analysis */}
-              <AnalysisCard
-                result={currentAnalysis?.modalities.texture || null}
-                weight={config.weights.texture}
-                isLoading={isLoading}
-              />
-
-              {/* 2. Frequency-Domain Analysis */}
-              <AnalysisCard
-                result={currentAnalysis?.modalities.frequency || null}
-                weight={config.weights.frequency}
-                isLoading={isLoading}
-              />
-
-              {/* 3. Biological Liveness / PAD Analysis */}
-              <AnalysisCard
-                result={currentAnalysis?.modalities.liveness || null}
-                weight={config.weights.liveness}
-                isLoading={isLoading}
-              />
-
-              {/* 4. Facial Landmark Geometry Analysis */}
-              <AnalysisCard
-                result={currentAnalysis?.modalities.landmark || null}
-                weight={config.weights.landmark}
-                isLoading={isLoading}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* 4. DISAGREEMENT-AWARE FUSION COCKPIT & PROPOSED SIMULATION BENCH */}
-        <DisagreementFusionPanel
-          fusionResult={currentAnalysis?.fusion || null}
-          liveModalities={currentAnalysis?.modalities || null}
-        />
-
-        {/* 5. ACADEMIC SESSION HISTORY PANEL (LAST 20 ANALYSES) */}
-        <AnalysisHistoryPanel
-          history={historyEntries}
-          config={config}
-          onClearHistory={() => setHistoryEntries([])}
-          onInspectEntry={handleInspectEntry}
-          onTogglePrivacyOptIn={() => setConfig(c => ({ ...c, storeSnapshotsInHistory: !c.storeSnapshotsInHistory }))}
-          onExportReport={() => ReportExportService.exportJsonReport(currentAnalysis, historyEntries, config)}
-        />
-
-        {/* 6. Dedicated Texture & Micro-Surface Analysis Engine */}
-        <TexturePanel
-          textureResult={currentAnalysis?.modalities.texture || null}
-          capturedImageData={capturedImageData}
-          isLoading={isLoading}
-        />
-
-        {/* 7. Dedicated Frequency-Domain & 2D FFT Spectral Engine */}
-        <FrequencyPanel
-          frequencyResult={currentAnalysis?.modalities.frequency || null}
-          isLoading={isLoading}
-        />
-
-        {/* 8. Dedicated Biological Liveness & Temporal Dynamics Engine */}
-        <LivenessPanel
-          livenessResult={currentAnalysis?.modalities.liveness || null}
-          isLoading={isLoading}
-        />
-
-        {/* 9. Telemetry Radar Profile & Rolling Temporal Dynamics */}
-        <TelemetryCharts
-          modalities={currentAnalysis?.modalities || null}
-          history={telemetryHistory}
-        />
       </main>
 
       {/* Footer */}
-      <footer className="w-full border-t border-slate-800/80 bg-slate-950 py-4 px-6 text-center text-xs font-mono text-slate-500">
+      <footer className="w-full border-t border-[#242932] bg-[#0d0f12] py-4 px-6 text-center text-xs text-[#8b949e]">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>
-            {ACADEMIC_PROJECT_INFO.title} • <strong className="text-emerald-400">SDG No. 9</strong>
+            {ACADEMIC_PROJECT_INFO.title} • <strong className="text-amber-400">SDG No. 9</strong>
           </span>
-          <span className="text-slate-400">
-            Pipeline: Webcam → Preprocessing → Texture + Frequency + Biological + Landmarks → Disagreement Fusion → Decision [Accept/Reject] → SQLite Logs
+          <span className="text-[#8b949e]">
+            Pipeline: Webcam → Preprocessing → Texture + Frequency + Biological + Landmarks → Disagreement Fusion → Decision [Accept/Reject] → Forensic Logs
           </span>
         </div>
       </footer>

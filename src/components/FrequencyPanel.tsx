@@ -79,30 +79,30 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
   }, [colormap, showOverlays, frequencyScore, status]);
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4.5 sm:p-5 shadow-xl font-mono text-slate-200">
+    <div className="bg-[#181b21] border border-[#2d333b] rounded-lg p-5 space-y-4 text-[#d0d7de]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/80">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-            <Radio className="w-5 h-5 animate-pulse" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#242932]">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded bg-[#111317] border border-[#242932] text-amber-400">
+            <Radio className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-100 tracking-tight">
+              <h3 className="text-base font-semibold text-[#f0f2f5]">
                 Frequency-Domain &amp; 2D FFT Spectral Engine
               </h3>
-              <span className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-[10px]">
+              <span className="px-2 py-0.5 rounded bg-[#21262d] text-[#8b949e] border border-[#30363d] text-xs">
                 2D-FFT Radial &amp; Azimuthal
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              Pipeline: Webcam Frame → Face Crop → Grayscale → 2D FFT → Magnitude Spectrum → $1/f^\alpha$ Statistics.
+            <p className="text-xs text-[#8b949e] mt-0.5">
+              Pipeline: Webcam Frame → Face Crop → Grayscale → 2D FFT → Magnitude Spectrum → 1/f^α Statistics
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 border ${currentStatus.badge}`}>
+          <div className={`px-2.5 py-1 rounded text-xs flex items-center gap-1.5 border ${currentStatus.badge}`}>
             <StatusIcon className="w-3.5 h-3.5" />
             <span>{currentStatus.label}</span>
           </div>
@@ -110,14 +110,14 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
       </div>
 
       {/* Main Grid: 2D Spectrum Visualizer & Spectral Metrics */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         {/* Left Column: 2D FFT Spectrum Heatmap Canvas (5 cols) */}
-        <div className="lg:col-span-5 flex flex-col bg-slate-950/70 border border-slate-800/80 rounded-lg p-3.5">
+        <div className="lg:col-span-5 flex flex-col bg-[#111317] border border-[#242932] rounded-lg p-3.5">
           <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-1.5 text-xs text-slate-300 font-semibold">
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              <span>2D FFT Magnitude Spectrum $|F(u,v)|$</span>
+            <div className="flex items-center gap-1.5 text-xs text-[#f0f2f5] font-medium">
+              <Layers className="w-3.5 h-3.5 text-amber-400" />
+              <span>2D FFT Magnitude Spectrum |F(u,v)|</span>
             </div>
             
             {/* Colormap Selector */}
@@ -126,10 +126,10 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
                 <button
                   key={mapName}
                   onClick={() => setColormap(mapName)}
-                  className={`px-1.5 py-0.5 text-[9px] uppercase font-bold rounded transition-colors ${
+                  className={`px-1.5 py-0.5 text-[10px] uppercase font-medium rounded transition-colors cursor-pointer ${
                     colormap === mapName 
-                      ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-500/50' 
-                      : 'text-slate-500 hover:text-slate-300 bg-slate-900 border border-transparent'
+                      ? 'bg-amber-500/10 text-amber-300 border border-amber-500/40 font-semibold' 
+                      : 'text-[#8b949e] hover:text-[#d0d7de] bg-[#181b21] border border-[#242932]'
                   }`}
                 >
                   {mapName}
@@ -139,7 +139,7 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
           </div>
 
           {/* Interactive Spectrum Canvas */}
-          <div className="relative aspect-square w-full max-w-[280px] mx-auto rounded bg-black/80 overflow-hidden border border-slate-700/60 shadow-inner flex items-center justify-center">
+          <div className="relative aspect-square w-full max-w-[280px] mx-auto rounded bg-[#0d0f12] overflow-hidden border border-[#2d333b] flex items-center justify-center">
             <canvas 
               ref={canvasRef} 
               width={256} 
@@ -147,78 +147,78 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
               className="w-full h-full object-contain"
             />
             {isLoading && (
-              <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center">
-                <span className="text-xs text-cyan-400 animate-pulse">Calculating 2D FFT...</span>
+              <div className="absolute inset-0 bg-[#0d0f12]/80 backdrop-blur-[1px] flex items-center justify-center">
+                <span className="text-xs text-amber-400">Calculating 2D FFT...</span>
               </div>
             )}
           </div>
 
           {/* Canvas Controls & Legends */}
-          <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400">
-            <label className="flex items-center gap-1.5 cursor-pointer hover:text-slate-200 select-none">
+          <div className="mt-2.5 pt-2 border-t border-[#242932] flex items-center justify-between text-xs text-[#8b949e]">
+            <label className="flex items-center gap-1.5 cursor-pointer hover:text-[#d0d7de] select-none">
               <input 
                 type="checkbox" 
                 checked={showOverlays} 
                 onChange={(e) => setShowOverlays(e.target.checked)}
-                className="rounded bg-slate-800 border-slate-700 text-cyan-500 focus:ring-0 w-3 h-3"
+                className="rounded bg-[#181b21] border-[#2d333b] text-amber-500 focus:ring-0 w-3 h-3 accent-amber-500"
               />
               <span>Cutoff Rings &amp; Crosshairs</span>
             </label>
-            <div className="flex items-center gap-2 text-[9px]">
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Low Band</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400 inline-block"></span> High Band</span>
+            <div className="flex items-center gap-2 text-[11px]">
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#8b949e] inline-block"></span> Low Band</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> High Band</span>
             </div>
           </div>
         </div>
 
         {/* Right Column: Quantitative Spectral Statistics & Energy Ratios (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-7 flex flex-col justify-between space-y-3">
           
           {/* Top Score Banner */}
-          <div className="bg-slate-950/50 border border-slate-800/80 rounded-lg p-3">
+          <div className="bg-[#111317] border border-[#242932] rounded-lg p-3">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="text-slate-400">Normalized Frequency Anomaly Score:</span>
-              <span className={`text-base font-bold ${currentStatus.color}`}>
-                {(frequencyScore * 100).toFixed(1)}% <span className="text-[10px] font-normal text-slate-500">({frequencyScore.toFixed(3)})</span>
+              <span className="text-[#8b949e]">Normalized Frequency Anomaly Score:</span>
+              <span className={`text-base font-bold font-mono ${currentStatus.color}`}>
+                {(frequencyScore * 100).toFixed(1)}% <span className="text-xs font-normal text-[#8b949e]">({frequencyScore.toFixed(3)})</span>
               </span>
             </div>
             
             {/* Score Progress Bar */}
-            <div className="w-full bg-slate-800/80 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-700/50">
+            <div className="w-full bg-[#21262d] h-2 rounded-full overflow-hidden p-0.5 border border-[#30363d]">
               <div 
-                className={`h-full rounded-full transition-all duration-300 ${currentStatus.bar}`}
+                className="h-full rounded-full transition-all duration-300 bg-amber-400"
                 style={{ width: `${Math.min(100, Math.max(5, frequencyScore * 100))}%` }}
               />
             </div>
 
-            <p className="text-[11px] text-slate-400 mt-2">
+            <p className="text-xs text-[#8b949e] mt-2">
               {currentStatus.desc}
             </p>
           </div>
 
           {/* High vs Low Frequency Energy Distribution */}
-          <div className="bg-slate-950/40 border border-slate-800/60 rounded-lg p-3">
+          <div className="bg-[#111317] border border-[#242932] rounded-lg p-3">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="text-slate-300 font-semibold flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-[#f0f2f5] font-medium flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5 text-amber-400" />
                 Spectral Band Energy Partition
               </span>
-              <span className="text-[11px] text-slate-400">
-                High/Low Ratio: <strong className="text-slate-200">{highToLowRatio.toFixed(3)}</strong>
+              <span className="text-xs text-[#8b949e]">
+                High/Low Ratio: <strong className="text-[#f0f2f5] font-mono">{highToLowRatio.toFixed(3)}</strong>
               </span>
             </div>
 
             {/* Split Energy Bar */}
-            <div className="w-full h-4 bg-slate-800/90 rounded overflow-hidden flex border border-slate-700/60 text-[9px] font-bold text-slate-950">
+            <div className="w-full h-3.5 bg-[#21262d] rounded overflow-hidden flex border border-[#30363d] text-[10px] font-medium">
               <div 
-                className="bg-emerald-400 flex items-center justify-center transition-all duration-300"
+                className="bg-[#2d333b] text-[#d0d7de] flex items-center justify-center transition-all duration-300 font-mono"
                 style={{ width: `${Math.round(lowFreqEnergy * 100)}%` }}
                 title={`Low Frequency Energy: ${(lowFreqEnergy * 100).toFixed(1)}%`}
               >
                 LOW {(lowFreqEnergy * 100).toFixed(0)}%
               </div>
               <div 
-                className="bg-cyan-400 flex items-center justify-center transition-all duration-300"
+                className="bg-amber-500/30 text-amber-300 flex items-center justify-center transition-all duration-300 font-mono"
                 style={{ width: `${Math.round(highFreqEnergy * 100)}%` }}
                 title={`High Frequency Energy: ${(highFreqEnergy * 100).toFixed(1)}%`}
               >
@@ -226,9 +226,9 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
               </div>
             </div>
             
-            <div className="flex justify-between text-[10px] text-slate-400 mt-1">
-              <span>Low-Band Base Energy: {(lowFreqEnergy * 100).toFixed(1)}%</span>
-              <span>High-Band Detail Energy: {(highFreqEnergy * 100).toFixed(1)}%</span>
+            <div className="flex justify-between text-[11px] text-[#8b949e] mt-1 font-mono">
+              <span>Low-Band Base: {(lowFreqEnergy * 100).toFixed(1)}%</span>
+              <span>High-Band Detail: {(highFreqEnergy * 100).toFixed(1)}%</span>
             </div>
           </div>
 
@@ -236,54 +236,54 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             
             {/* Metric 1: Radial Power Slope */}
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5">
-              <span className="text-[10px] text-slate-400 block mb-0.5">Radial Decay $\alpha$</span>
+            <div className="bg-[#111317] border border-[#242932] rounded p-2.5">
+              <span className="text-[10px] text-[#8b949e] uppercase block mb-0.5">Radial Decay α</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-sm font-bold text-slate-100">{radialSlope.toFixed(2)}</span>
-                <span className="text-[9px] text-emerald-400/90">(Ideal: 1.8-2.2)</span>
+                <span className="text-sm font-bold text-[#f0f2f5] font-mono">{radialSlope.toFixed(2)}</span>
+                <span className="text-[10px] text-[#8b949e]">(1.8-2.2)</span>
               </div>
-              <span className="text-[9px] text-slate-500 block mt-0.5">Natural $1/f^\alpha$ power law</span>
+              <span className="text-[10px] text-[#8b949e] block mt-0.5">1/f^α power law</span>
             </div>
 
             {/* Metric 2: Azimuthal Peak Anomaly */}
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5">
-              <span className="text-[10px] text-slate-400 block mb-0.5">Azimuthal Peak</span>
+            <div className="bg-[#111317] border border-[#242932] rounded p-2.5">
+              <span className="text-[10px] text-[#8b949e] uppercase block mb-0.5">Azimuthal Peak</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-sm font-bold text-slate-100">{azimuthalAnomaly.toFixed(3)}</span>
-                <span className={`text-[9px] ${azimuthalAnomaly < 0.15 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <span className="text-sm font-bold text-[#f0f2f5] font-mono">{azimuthalAnomaly.toFixed(3)}</span>
+                <span className={`text-[10px] ${azimuthalAnomaly < 0.15 ? 'text-[#8b949e]' : 'text-amber-400 font-semibold'}`}>
                   {azimuthalAnomaly < 0.15 ? 'Normal' : 'Peak Spike'}
                 </span>
               </div>
-              <span className="text-[9px] text-slate-500 block mt-0.5">GAN checkerboard filter</span>
+              <span className="text-[10px] text-[#8b949e] block mt-0.5">GAN check filter</span>
             </div>
 
             {/* Metric 3: Spectral Entropy */}
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5">
-              <span className="text-[10px] text-slate-400 block mb-0.5">Spectral Entropy</span>
+            <div className="bg-[#111317] border border-[#242932] rounded p-2.5">
+              <span className="text-[10px] text-[#8b949e] uppercase block mb-0.5">Spectral Entropy</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-sm font-bold text-slate-100">{spectralEntropy.toFixed(3)}</span>
-                <span className="text-[9px] text-cyan-400">H(f)</span>
+                <span className="text-sm font-bold text-[#f0f2f5] font-mono">{spectralEntropy.toFixed(3)}</span>
+                <span className="text-[10px] text-amber-400">H(f)</span>
               </div>
-              <span className="text-[9px] text-slate-500 block mt-0.5">Information distribution</span>
+              <span className="text-[10px] text-[#8b949e] block mt-0.5">Info distribution</span>
             </div>
 
             {/* Metric 4: Spectral Flatness */}
-            <div className="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5">
-              <span className="text-[10px] text-slate-400 block mb-0.5">Wiener Flatness</span>
+            <div className="bg-[#111317] border border-[#242932] rounded p-2.5">
+              <span className="text-[10px] text-[#8b949e] uppercase block mb-0.5">Wiener Flatness</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-sm font-bold text-slate-100">{spectralFlatness.toFixed(3)}</span>
-                <span className="text-[9px] text-slate-400">geom/arith</span>
+                <span className="text-sm font-bold text-[#f0f2f5] font-mono">{spectralFlatness.toFixed(3)}</span>
+                <span className="text-[10px] text-[#8b949e]">geom/arith</span>
               </div>
-              <span className="text-[9px] text-slate-500 block mt-0.5">Tonality vs noise measure</span>
+              <span className="text-[10px] text-[#8b949e] block mt-0.5">Noise measure</span>
             </div>
 
           </div>
 
           {/* Radial Power Curve Sparkline */}
-          <div className="bg-slate-950/40 border border-slate-800/60 rounded-lg p-2.5 flex items-center justify-between gap-3">
-            <div className="text-[10px] text-slate-400">
-              <span className="text-slate-300 font-semibold block">Radial Power Profile $P(r)$:</span>
-              <span>16 concentric frequency bands</span>
+          <div className="bg-[#111317] border border-[#242932] rounded p-2.5 flex items-center justify-between gap-3">
+            <div className="text-xs text-[#8b949e]">
+              <span className="text-[#f0f2f5] font-medium block">Radial Power Profile P(r):</span>
+              <span className="text-[11px]">16 concentric frequency bands</span>
             </div>
             
             <div className="flex items-end gap-1 h-7 flex-1 max-w-[200px] justify-end">
@@ -292,7 +292,7 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
                 return (
                   <div 
                     key={idx} 
-                    className="w-2.5 bg-gradient-to-t from-cyan-600 to-cyan-400 rounded-t-sm"
+                    className="w-2.5 bg-amber-400/70 rounded-t-sm"
                     style={{ height: `${heightPct}%` }}
                     title={`Radial Band ${idx + 1}: ${val.toFixed(3)}`}
                   />
@@ -306,14 +306,14 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({ frequencyResult,
       </div>
 
       {/* Footer: Prototype Notice & Modular Architecture Drop-In Info */}
-      <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-400">
+      <div className="pt-3 border-t border-[#242932] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#8b949e]">
         <div className="flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+          <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>
-            <strong className="text-slate-300">Phase 1 Prototype:</strong> Uses mathematical 2D-FFT radial power laws &amp; azimuthal variance. Designed as a modular drop-in interface for Phase 2 deep frequency neural networks (Spectral ResNet / Dual-Tree Complex Wavelets).
+            <strong className="text-[#f0f2f5]">Phase 1 Prototype:</strong> Uses mathematical 2D-FFT radial power laws &amp; azimuthal variance. Designed as a modular drop-in interface for deep frequency neural networks.
           </span>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
+        <span className="text-xs px-2 py-0.5 rounded bg-[#21262d] text-[#8b949e] border border-[#30363d] whitespace-nowrap font-mono">
           Latency: ~{frequencyResult?.latencyMs ?? 4}ms
         </span>
       </div>

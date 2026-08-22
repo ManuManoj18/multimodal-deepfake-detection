@@ -1,30 +1,52 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  :root {
+    --mono-bg: #0d0f12;
+    --mono-surface-0: #111317;
+    --mono-surface-1: #181b21;
+    --mono-surface-2: #21262d;
+    --mono-surface-3: #2d333b;
+    --mono-border-subtle: #242932;
+    --mono-border-strong: #30363d;
+    --mono-accent: #f59e0b;
+    --mono-accent-glow: rgba(245, 158, 11, 0.20);
+    --mono-accent-muted: rgba(245, 158, 11, 0.10);
   }
 
-  code, kbd, samp, pre {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #0d0f12;
+    color: #f0f2f5;
+  }
+
+  code, kbd, samp, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 }
 
-/* Custom modern scrollbars */
+/* Precision custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: #111317;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #242932;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #30363d;
 }
+
+/* Subtle deliberate focus rings */
+input:focus-visible, button:focus-visible, select:focus-visible {
+  outline: 1px solid #f59e0b;
+  outline-offset: 1px;
+}
+

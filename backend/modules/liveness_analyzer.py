@@ -1,37 +1,30 @@
 """
-Biological Liveness & Presentation Attack Detection (PAD) Module (Phase 1 Baseline)
-Analyzes specular skin reflections, color gamut dispersion (YCbCr/HSV), and screen moiré cues.
-
-Phase 2 Extension:
-Drop-in place for Remote Photoplethysmography (rPPG blood volume pulse extraction) & temporal blink analysis.
-"""
-
-import time
-import numpy as np
-from typing import Dict, Any
-
-"""
 Biological Liveness & Presentation Attack Detection (PAD) Module
-Evaluates a sequence of webcam frames and calculates biological movement evidence:
-- Eye blink detection via EAR state machine
-- Dynamic eye aspect ratio movement
-- Lip & mouth articulation
-- Non-rigid facial landmark micro-motion (3D elasticity vs 2D static print)
-- Temporal consistency across consecutive frames
+Project: Real-Time Multimodal Deepfake & Presentation Attack Detection
 
-IMPORTANT:
-"The purpose is NOT to declare that one missing blink means 'spoof'."
-"Do NOT hard-code 'blink = live' or 'no blink = fake'. A person may not blink during a short interval.
-Instead, use multiple biological cues over time."
+Evaluates a sequence of webcam frames and calculates biological movement evidence:
+- Eye blink detection via physiological EAR state machine on MediaPipe landmarks
+- Dynamic eye aspect ratio movement (saccades and micro-closures)
+- Lip & mouth articulation dynamic (speech/breathing MAR variance)
+- Non-rigid facial landmark micro-motion (3D elasticity vs static 2D print)
+- Temporal consistency and specular reflection / screen glare analysis
+
+Design Philosophy:
+- Does NOT hard-code "no blink = fake". Multiple continuous physiological cues are fused over time.
+- Operates on real MediaPipe 468-point landmark coordinates.
 """
 
 import time
 import numpy as np
 from typing import Dict, Any, List, Optional
 
+
 class LivenessAnalyzer:
+    """
+    Temporal Multi-Cue Biological Liveness & PAD Tracker.
+    """
     def __init__(self):
-        self.algorithm_name = "Multi-Cue Temporal Biological Motion & Landmark Dynamics Tracker"
+        self.algorithm_name = "MediaPipe Multi-Cue Temporal Biological Motion & Landmark Dynamics Tracker"
         self.is_phase1_prototype = False
         self.buffer: List[Dict[str, Any]] = []
         self.max_buffer_size = 24
@@ -42,55 +35,80 @@ class LivenessAnalyzer:
         self.is_blinking = False
         self.last_blink_time = 0.0
 
-    def analyze(self, image_np: np.ndarray, landmarks: Optional[List[Dict[str, float]]] = None) -> Dict[str, Any]:
+    def analyze(
+        self,
+        image_np: np.ndarray,
+        landmarks: Optional[List[Dict[str, float]]] = None
+    ) -> Dict[str, Any]:
         """
-        Analyze multi-cue biological liveness across consecutive frames.
+        Analyze multi-cue biological liveness across consecutive frames using real landmarks.
         """
         start_time = time.time()
         now = time.time()
 
         if len(image_np.shape) == 2:
-            image_np = np.stack([image_np]*3, axis=-1)
+            image_np = np.stack([image_np] * 3, axis=-1)
 
         r = image_np[..., 0].astype(np.float32)
         g = image_np[..., 1].astype(np.float32)
         b = image_np[..., 2].astype(np.float32)
 
-        # 1. Specular Highlights / Screen Glare
+        # 1. Specular Highlights / Screen Glare & Color Dispersion
         specular_mask = (r > 246) & (g > 246) & (b > 246)
         glare_ratio = float(np.mean(specular_mask))
 
-        # 2. Chromatic Dispersion in YCbCr
         cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * b
         cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * b
-        cb_var = float(np.var(cb))
-        cr_var = float(np.var(cr))
-        chroma_dispersion = float(np.sqrt(cb_var + cr_var))
+        chroma_dispersion = float(np.sqrt(np.var(cb) + np.var(cr)))
 
-        # 3. Calculate EAR & MAR from landmarks if provided
+        # 2. Extract Real EAR & MAR from MediaPipe 468 Landmark Mesh
         ear = 0.31
         mar = 0.22
-        lms_coords = []
-        if landmarks and len(landmarks) >= 68:
-            lms_coords = [(lm.get('x', 0.0), lm.get('y', 0.0)) for lm in landmarks]
-            # Left Eye: 36..41, Right Eye: 42..47
-            p37, p41, p38, p40, p36, p39 = [lms_coords[i] for i in [37, 41, 38, 40, 36, 39]]
-            ear_l = (np.hypot(p37[0]-p41[0], p37[1]-p41[1]) + np.hypot(p38[0]-p40[0], p38[1]-p40[1])) / (2.0 * max(0.001, np.hypot(p36[0]-p39[0], p36[1]-p39[1])))
-            
-            p43, p47, p44, p46, p42, p45 = [lms_coords[i] for i in [43, 47, 44, 46, 42, 45]]
-            ear_r = (np.hypot(p43[0]-p47[0], p43[1]-p47[1]) + np.hypot(p44[0]-p46[0], p44[1]-p46[1])) / (2.0 * max(0.001, np.hypot(p42[0]-p45[0], p42[1]-p45[1])))
-            ear = float((ear_l + ear_r) / 2.0)
+        ipd = 50.0
+        lms_coords: List[Tuple[float, float]] = []
 
-            # Mouth: 61..67, 60, 64
-            p62, p66, p60, p64 = [lms_coords[i] for i in [62, 66, 60, 64]]
-            mar = float(np.hypot(p62[0]-p66[0], p62[1]-p66[1]) / max(0.001, np.hypot(p60[0]-p64[0], p60[1]-p64[1])))
+        if landmarks and len(landmarks) >= 33:
+            lms_coords = [(lm.get("x", 0.0), lm.get("y", 0.0)) for lm in landmarks]
+            N_pts = len(lms_coords)
 
-        # 4. Blink State Machine
-        if ear < 0.21:
+            def pt_dist(i1: int, i2: int) -> float:
+                if i1 >= N_pts or i2 >= N_pts:
+                    return 1.0
+                return float(np.hypot(lms_coords[i1][0] - lms_coords[i2][0], lms_coords[i1][1] - lms_coords[i2][1]))
+
+            # MediaPipe Left Eye (33, 133, 160, 158, 144, 153)
+            if N_pts > 160:
+                left_eye_w = max(1e-3, pt_dist(33, 133))
+                ear_l = (pt_dist(160, 144) + pt_dist(158, 153)) / (2.0 * left_eye_w)
+            else:
+                ear_l = 0.30
+
+            # MediaPipe Right Eye (362, 263, 385, 387, 380, 373)
+            if N_pts > 387:
+                right_eye_w = max(1e-3, pt_dist(362, 263))
+                ear_r = (pt_dist(385, 380) + pt_dist(387, 373)) / (2.0 * right_eye_w)
+            else:
+                ear_r = ear_l
+
+            ear = float(np.clip((ear_l + ear_r) / 2.0, 0.02, 0.85))
+
+            # MediaPipe Mouth (61, 291, 13, 14, 81, 178, 311, 402)
+            if N_pts > 402:
+                mouth_w = max(1e-3, pt_dist(61, 291))
+                mar = float(np.clip((pt_dist(13, 14) + pt_dist(81, 178) + pt_dist(311, 402)) / (2.0 * mouth_w), 0.02, 1.2))
+            elif N_pts > 61:
+                mar = float(np.clip(pt_dist(13, 14) / max(1e-3, pt_dist(61, 291)), 0.02, 1.2))
+
+            # Inter-Pupillary Distance (approx 33 & 263)
+            if N_pts > 263:
+                ipd = max(1.0, pt_dist(33, 263))
+
+        # 3. Blink State Machine
+        if ear < 0.20:
             self.eye_closed_frames += 1
             if self.eye_closed_frames >= 2 and not self.is_blinking:
                 self.is_blinking = True
-        elif ear > 0.26:
+        elif ear > 0.25:
             if self.is_blinking and self.eye_closed_frames <= 16:
                 if (now - self.last_blink_time) > 0.25:
                     self.total_blinks += 1
@@ -98,14 +116,20 @@ class LivenessAnalyzer:
             self.eye_closed_frames = 0
             self.is_blinking = False
 
-        # Ingest into buffer
-        self.buffer.append({'timestamp': now, 'ear': ear, 'mar': mar, 'landmarks': lms_coords})
+        # Ingest into temporal observation buffer
+        self.buffer.append({
+            "timestamp": now,
+            "ear": ear,
+            "mar": mar,
+            "landmarks": lms_coords,
+            "ipd": ipd
+        })
         if len(self.buffer) > self.max_buffer_size:
             self.buffer.pop(0)
 
         N = len(self.buffer)
 
-        # Multi-cue biological scores
+        # 4. Multi-Cue Biological Scores across buffer
         eye_movement_score = 0.45
         mouth_movement_score = 0.35
         facial_motion_score = 0.40
@@ -114,36 +138,40 @@ class LivenessAnalyzer:
         liveness_status = "live"
 
         if N >= 4:
-            ears = [b['ear'] for b in self.buffer]
-            mars = [b['mar'] for b in self.buffer]
+            ears = [b["ear"] for b in self.buffer]
+            mars = [b["mar"] for b in self.buffer]
 
-            # Eye Movement
+            # Eye Movement Dynamics (saccades, blinks, micro-twitches)
             ear_std = float(np.std(ears))
             ear_range = float(np.max(ears) - np.min(ears))
-            eye_movement_score = float(min(1.0, max(0.05, ear_std * 16.0 + ear_range * 3.0)))
+            eye_movement_score = float(min(1.0, max(0.05, ear_std * 18.0 + ear_range * 3.5)))
 
-            # Mouth Movement
+            # Mouth Movement Dynamics (speech, articulation, breathing)
             mar_std = float(np.std(mars))
-            mar_vel = float(np.mean([abs(mars[i] - mars[i-1]) for i in range(1, N)]))
-            mouth_movement_score = float(min(1.0, max(0.05, mar_std * 10.0 + mar_vel * 14.0)))
+            mar_vel = float(np.mean([abs(mars[i] - mars[i - 1]) for i in range(1, N)]))
+            mouth_movement_score = float(min(1.0, max(0.05, mar_std * 12.0 + mar_vel * 16.0)))
 
-            # Non-rigid facial strain relative to nose bridge
+            # Non-rigid 3D facial strain relative to nose bridge (MediaPipe index 1 / 168)
             strains = []
-            anchor_idx = 30
-            for check_idx in [36, 45, 48, 54, 8]:
+            anchor_idx = 1  # Nose tip
+            check_indices = [33, 263, 61, 291, 152, 10]  # Eyes, mouth corners, chin, forehead
+
+            for check_idx in check_indices:
                 dists = []
                 for b_item in self.buffer:
-                    l = b_item['landmarks']
+                    l = b_item["landmarks"]
+                    norm_ipd = b_item.get("ipd", 50.0)
                     if len(l) > max(check_idx, anchor_idx):
-                        d = float(np.hypot(l[check_idx][0] - l[anchor_idx][0], l[check_idx][1] - l[anchor_idx][1]))
+                        d = float(np.hypot(l[check_idx][0] - l[anchor_idx][0], l[check_idx][1] - l[anchor_idx][1])) / max(1.0, norm_ipd)
                         dists.append(d)
                 if len(dists) == N:
                     strains.append(float(np.std(dists)))
-            avg_strain = float(np.mean(strains)) if strains else 0.005
-            facial_motion_score = float(min(1.0, max(0.06, avg_strain * 130.0)))
 
-            # Temporal consistency
-            jumps = sum(1 for i in range(1, N) if abs(ears[i]-ears[i-1]) > 0.28 or abs(mars[i]-mars[i-1]) > 0.35)
+            avg_strain = float(np.mean(strains)) if strains else 0.005
+            facial_motion_score = float(min(1.0, max(0.06, avg_strain * 140.0)))
+
+            # Temporal Smoothness / Consistency
+            jumps = sum(1 for i in range(1, N) if abs(ears[i] - ears[i - 1]) > 0.28 or abs(mars[i] - mars[i - 1]) > 0.35)
             temporal_consistency = round(float(max(0.20, min(1.0, 1.0 - (jumps / N) * 2.5))), 3)
 
             blink_evidence = min(1.0, 0.5 + self.total_blinks * 0.25) if self.total_blinks > 0 else 0.40
@@ -165,6 +193,7 @@ class LivenessAnalyzer:
         else:
             liveness_status = "insufficient_data"
 
+        # Presentation attack score is inverse of biological liveness + glare penalty
         spoof_score = round(float(max(0.04, min(0.96, 1.0 - liveness_score + (0.30 if glare_ratio > 0.06 else 0.0)))), 4)
         confidence = round(float(0.80 + 0.14 * abs(spoof_score - 0.5)), 3)
         latency_ms = round((time.time() - start_time) * 1000, 2)
@@ -183,6 +212,8 @@ class LivenessAnalyzer:
             "facial_motion": round(facial_motion_score, 3),
             "temporal_consistency": temporal_consistency,
             "liveness_status": liveness_status,
+            "ear_history": [round(b["ear"], 3) for b in self.buffer[-20:]],
+            "mar_history": [round(b["mar"], 3) for b in self.buffer[-20:]],
             "metrics": [
                 {
                     "name": "Biological Liveness Score",
@@ -218,4 +249,3 @@ class LivenessAnalyzer:
             "algorithmName": self.algorithm_name,
             "diagnosticNotes": f"Biological status: {liveness_status}. Liveness: {liveness_score*100:.1f}%, Blinks: {self.total_blinks}, Micro-motion: {facial_motion_score*100:.1f}%."
         }
-

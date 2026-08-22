@@ -193,18 +193,33 @@ let activeTextureClassifier: ServerTextureClassifier = new EfficientNetClassifie
  * Parses a base64 image or data URL to raw RGB pixel buffer & grayscale
  */
 function parseBase64Image(dataUrlOrBase64: string): { width: number; height: number; gray: Float32Array; rgb: Uint8Array } {
-  let base64 = dataUrlOrBase64;
-  if (base64.includes(',')) {
-    base64 = base64.split(',')[1];
-  }
-  const buffer = Buffer.from(base64, 'base64');
-  
-  // Create a synthetic downsampled grid representation for signal analysis if raw decoding is minimal
-  // or simulate based on buffer byte entropy
   const width = 128;
   const height = 128;
   const gray = new Float32Array(width * height);
   const rgb = new Uint8Array(width * height * 3);
+
+  let buffer: Buffer;
+  try {
+    const rawStr = dataUrlOrBase64 || '';
+    if (rawStr.includes(',')) {
+      const parts = rawStr.split(',');
+      const meta = parts[0];
+      const content = parts.slice(1).join(',');
+      if (meta.includes('base64')) {
+        buffer = Buffer.from(content, 'base64');
+      } else {
+        buffer = Buffer.from(decodeURIComponent(content), 'utf-8');
+      }
+    } else {
+      buffer = Buffer.from(rawStr, 'base64');
+    }
+  } catch {
+    buffer = Buffer.alloc(width * height * 3, 128);
+  }
+
+  if (!buffer || buffer.length === 0) {
+    buffer = Buffer.alloc(width * height * 3, 128);
+  }
 
   // Fill deterministic signal from buffer bytes
   let byteIndex = 0;

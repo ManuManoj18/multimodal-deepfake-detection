@@ -411,14 +411,14 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
   const geoFeatures = liveTelemetry?.geometryFeatures ?? landmarkResult?.geometry_features;
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4.5 shadow-xl flex flex-col justify-between">
+    <div className="bg-[#181b21] border border-[#2d333b] rounded-lg p-4 flex flex-col justify-between">
       {/* Header & Source Mode Selector Tabs */}
       <div>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 mb-3 border-b border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 mb-3 border-b border-[#242932]">
           <div className="flex items-center gap-2">
-            <Video className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-sm font-bold text-slate-100 font-mono tracking-tight">
-              OPTICAL SENSOR &amp; VIDEO INPUT FEED
+            <Video className="w-4 h-4 text-amber-400" />
+            <h3 className="text-sm font-semibold text-[#f0f2f5]">
+              Video Sensor &amp; Media Input
             </h3>
           </div>
 
@@ -426,12 +426,12 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
             {/* Mesh HUD Toggle */}
             <button
               onClick={onToggleMesh}
-              className={`px-2.5 py-1 rounded text-xs font-mono border transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2.5 py-1 rounded text-xs font-medium border transition-colors flex items-center gap-1.5 cursor-pointer ${
                 showMeshOverlay
-                  ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200'
+                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                  : 'bg-[#21262d] text-[#8b949e] border-[#30363d] hover:text-[#d0d7de]'
               }`}
-              title="Toggle 68-Point Facial Landmark Mesh & HUD Overlay"
+              title="Toggle 68-Point Facial Landmark Mesh Overlay"
             >
               <Eye className="w-3 h-3" />
               <span>Mesh: {showMeshOverlay ? 'ON' : 'OFF'}</span>
@@ -440,44 +440,44 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
             {/* Continuous Real-Time Stream Analysis Toggle */}
             <button
               onClick={onToggleAutoAnalyze}
-              className={`px-2.5 py-1 rounded text-xs font-mono border transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2.5 py-1 rounded text-xs font-medium border transition-colors flex items-center gap-1.5 cursor-pointer ${
                 isAutoAnalyzing
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-sm shadow-emerald-500/20'
-                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200'
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                  : 'bg-[#21262d] text-[#8b949e] border-[#30363d] hover:text-[#d0d7de]'
               }`}
               title="Toggle Continuous Live Video Analysis Loop"
             >
-              {isAutoAnalyzing ? <Pause className="w-3 h-3 text-emerald-400 animate-pulse" /> : <Play className="w-3 h-3" />}
-              <span>Scan: {isAutoAnalyzing ? 'ACTIVE' : 'PAUSED'}</span>
+              {isAutoAnalyzing ? <Pause className="w-3 h-3 text-emerald-400" /> : <Play className="w-3 h-3" />}
+              <span>Scan: {isAutoAnalyzing ? 'Active' : 'Paused'}</span>
             </button>
           </div>
         </div>
 
         {/* Input Feed Source Selector Tabs */}
-        <div className="grid grid-cols-4 gap-1.5 mb-3 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-mono">
+        <div className="grid grid-cols-4 gap-1.5 mb-3 bg-[#111317] p-1 rounded-md border border-[#242932] text-xs">
           {/* 1. Live Webcam */}
           <button
             onClick={() => {
               setFeedSource('webcam');
               if (!isStreaming) onToggleStream();
             }}
-            className={`py-1.5 px-2 rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`py-1.5 px-2 rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-medium ${
               feedSource === 'webcam' && isStreaming
-                ? 'bg-cyan-600 text-white font-bold shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-[#21262d] text-amber-400 border border-[#30363d] shadow-sm'
+                : 'text-[#8b949e] hover:text-[#d0d7de] hover:bg-[#181b21]'
             }`}
           >
             <Camera className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Live</span> Webcam
+            <span className="hidden sm:inline">Live</span> Camera
           </button>
 
           {/* 2. Virtual Face Simulation */}
           <button
             onClick={() => setFeedSource('virtual')}
-            className={`py-1.5 px-2 rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`py-1.5 px-2 rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-medium ${
               feedSource === 'virtual'
-                ? 'bg-indigo-600 text-white font-bold shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-[#21262d] text-amber-400 border border-[#30363d] shadow-sm'
+                : 'text-[#8b949e] hover:text-[#d0d7de] hover:bg-[#181b21]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -490,10 +490,10 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
               setFeedSource('benchmark');
               if (!selectedSampleId) handleBenchmarkSelect(SAMPLE_BENCHMARKS[0].id);
             }}
-            className={`py-1.5 px-2 rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`py-1.5 px-2 rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-medium ${
               feedSource === 'benchmark'
-                ? 'bg-purple-600 text-white font-bold shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-[#21262d] text-amber-400 border border-[#30363d] shadow-sm'
+                : 'text-[#8b949e] hover:text-[#d0d7de] hover:bg-[#181b21]'
             }`}
           >
             <FolderOpen className="w-3.5 h-3.5" />
@@ -508,10 +508,10 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
                 fileInputRef.current.click();
               }
             }}
-            className={`py-1.5 px-2 rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`py-1.5 px-2 rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-medium ${
               feedSource === 'upload'
-                ? 'bg-amber-600 text-white font-bold shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-[#21262d] text-amber-400 border border-[#30363d] shadow-sm'
+                : 'text-[#8b949e] hover:text-[#d0d7de] hover:bg-[#181b21]'
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
@@ -524,8 +524,8 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`relative w-full aspect-video bg-slate-950 rounded-lg overflow-hidden border shadow-inner flex items-center justify-center transition-colors ${
-            isDragOver ? 'border-amber-400 bg-amber-950/20' : 'border-slate-800/90'
+          className={`relative w-full aspect-video bg-black rounded-lg overflow-hidden border flex items-center justify-center transition-colors ${
+            isDragOver ? 'border-amber-400 bg-amber-950/20' : 'border-[#2d333b]'
           }`}
         >
           {/* Hidden File Input */}
@@ -552,30 +552,30 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
                 className={`w-full h-full object-cover transform -scale-x-100 ${!isStreaming ? 'hidden' : 'block'}`}
               />
               {!isStreaming && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-slate-950 to-slate-900">
-                  <div className="p-3.5 rounded-full bg-slate-900 border border-slate-800 mb-3 text-slate-500">
-                    <CameraOff className="w-7 h-7" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#111317]">
+                  <div className="p-3 rounded-full bg-[#181b21] border border-[#2d333b] mb-3 text-[#8b949e]">
+                    <CameraOff className="w-6 h-6" />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-300 font-mono mb-1">
-                    WEBCAM STANDBY
+                  <h4 className="text-sm font-semibold text-[#f0f2f5] mb-1">
+                    Camera Standby
                   </h4>
-                  <p className="text-xs text-slate-400 max-w-sm font-sans mb-3">
-                    Click below to connect your webcam, or use the interactive virtual face simulation feed.
+                  <p className="text-xs text-[#8b949e] max-w-sm mb-3">
+                    Connect local camera or switch to the virtual facial simulator.
                   </p>
                   <div className="flex flex-wrap gap-2 justify-center">
                     <button
                       onClick={onToggleStream}
-                      className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-mono font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-[#111317] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
                       <Camera className="w-3.5 h-3.5" />
-                      CONNECT WEBCAM
+                      Connect Camera
                     </button>
                     <button
                       onClick={() => setFeedSource('virtual')}
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono font-semibold transition-all border border-slate-700 flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-md bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] text-xs font-medium transition-colors border border-[#30363d] flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                      USE VIRTUAL SIM
+                      <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                      Virtual Sim
                     </button>
                   </div>
                 </div>
@@ -619,16 +619,16 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
               ) : (
                 <div 
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:bg-slate-900/50 transition-colors"
+                  className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:bg-[#181b21]/50 transition-colors"
                 >
-                  <div className="p-3.5 rounded-full bg-slate-900 border border-slate-800 mb-2.5 text-amber-400">
-                    <Upload className="w-6 h-6" />
+                  <div className="p-3 rounded-full bg-[#181b21] border border-[#2d333b] mb-2.5 text-amber-400">
+                    <Upload className="w-5 h-5" />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-200 font-mono mb-1">
-                    DRAG &amp; DROP OR CLICK TO UPLOAD
+                  <h4 className="text-sm font-semibold text-[#f0f2f5] mb-1">
+                    Upload Forensic Media
                   </h4>
-                  <p className="text-xs text-slate-400 max-w-xs font-sans">
-                    Supports high-resolution facial images (JPG, PNG, WebP) or video clips (MP4, WebM) for real-time analysis.
+                  <p className="text-xs text-[#8b949e] max-w-xs">
+                    Drag and drop or click to upload facial photos or video clips for analysis.
                   </p>
                 </div>
               )}
@@ -637,12 +637,12 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
 
           {/* 4. CURATED BENCHMARK DATASET FEED */}
           {feedSource === 'benchmark' && (
-            <div className="w-full h-full flex items-center justify-center bg-slate-950 p-2">
+            <div className="w-full h-full flex items-center justify-center bg-black p-2">
               <img
                 ref={benchmarkImgRef}
                 src={SAMPLE_BENCHMARKS.find(s => s.id === selectedSampleId)?.imageUrl || SAMPLE_BENCHMARKS[0].imageUrl}
                 alt="Benchmark Sample"
-                className="max-h-full max-w-full object-contain rounded border border-slate-800"
+                className="max-h-full max-w-full object-contain rounded border border-[#2d333b]"
               />
             </div>
           )}
@@ -656,51 +656,51 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
           />
 
           {/* Top-Right Active HUD Feed Badge */}
-          <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-950/85 border border-slate-700/80 text-[10px] font-mono text-slate-300 backdrop-blur-sm shadow-md">
-            <span className={`w-2 h-2 rounded-full ${
-              feedSource === 'webcam' && isStreaming ? 'bg-red-500 animate-ping' :
-              feedSource === 'virtual' ? 'bg-indigo-400 animate-pulse' :
-              feedSource === 'upload' ? 'bg-amber-400' : 'bg-purple-400'
+          <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2 py-1 rounded bg-[#111317]/90 border border-[#2d333b] text-[11px] text-[#d0d7de] backdrop-blur-sm">
+            <span className={`w-1.5 h-1.5 rounded-full ${
+              feedSource === 'webcam' && isStreaming ? 'bg-rose-400' :
+              feedSource === 'virtual' ? 'bg-amber-400' :
+              feedSource === 'upload' ? 'bg-blue-400' : 'bg-purple-400'
             }`}></span>
-            <span className="font-bold uppercase text-slate-200">
-              {feedSource === 'webcam' && isStreaming ? 'LIVE WEBCAM' :
-               feedSource === 'virtual' ? 'VIRTUAL SIM 60FPS' :
-               feedSource === 'upload' ? 'CUSTOM MEDIA' : 'BENCHMARK'}
+            <span className="font-medium text-[11px]">
+              {feedSource === 'webcam' && isStreaming ? 'Live Stream' :
+               feedSource === 'virtual' ? 'Virtual Simulation' :
+               feedSource === 'upload' ? 'Custom Media' : 'Benchmark'}
             </span>
           </div>
 
           {/* Top-Left Face Detection & Tracking Status Pill */}
-          <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-950/90 border border-slate-700/80 text-[10px] font-mono backdrop-blur-sm shadow-md">
+          <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#111317]/90 border border-[#2d333b] text-xs backdrop-blur-sm">
             {isFaceDetected ? (
               <>
                 <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-300 font-bold">FACE LOCKED</span>
-                <span className="text-slate-500">({landmarkCount} pts)</span>
+                <span className="text-emerald-400 font-medium">Tracking Face</span>
+                <span className="text-[#8b949e] font-mono text-[11px]">({landmarkCount} pts)</span>
               </>
             ) : (
               <>
                 <UserX className="w-3.5 h-3.5 text-rose-400" />
-                <span className="text-rose-400 font-bold">NO FACE DETECTED</span>
+                <span className="text-rose-400 font-medium">No Subject Detected</span>
               </>
             )}
           </div>
 
           {/* Permission / Stream Error Recovery Notification Bar */}
           {streamError && (
-            <div className="absolute bottom-3 inset-x-3 bg-slate-900/95 border border-amber-500/60 text-slate-200 text-xs font-mono p-3 rounded-lg shadow-xl backdrop-blur-sm">
+            <div className="absolute bottom-3 inset-x-3 bg-[#181b21] border border-amber-500/40 text-[#f0f2f5] text-xs p-3 rounded-md shadow-lg">
               <div className="flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <div className="flex-1 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-amber-300">{streamError.title}</span>
+                    <span className="font-semibold text-amber-400">{streamError.title}</span>
                     <button
                       onClick={() => setStreamError(null)}
-                      className="text-slate-500 hover:text-slate-300 text-[11px]"
+                      className="text-[#8b949e] hover:text-[#d0d7de] text-xs"
                     >
                       Dismiss
                     </button>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed font-sans">
+                  <p className="text-xs text-[#8b949e] leading-relaxed">
                     {streamError.message}
                   </p>
                   <div className="flex flex-wrap gap-1.5 pt-1">
@@ -709,10 +709,10 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
                         setFeedSource('virtual');
                         setStreamError(null);
                       }}
-                      className="px-2 py-1 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-[10px] font-bold hover:bg-indigo-500/30 flex items-center gap-1 cursor-pointer"
+                      className="px-2 py-1 rounded bg-[#21262d] text-amber-400 border border-[#30363d] text-xs font-medium hover:bg-[#2c333e] flex items-center gap-1 cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3" />
-                      Switch to Virtual Face Sim
+                      Switch to Virtual Sim
                     </button>
                     <button
                       onClick={() => {
@@ -720,10 +720,10 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
                         handleBenchmarkSelect(SAMPLE_BENCHMARKS[0].id);
                         setStreamError(null);
                       }}
-                      className="px-2 py-1 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-bold hover:bg-purple-500/30 flex items-center gap-1 cursor-pointer"
+                      className="px-2 py-1 rounded bg-[#21262d] text-[#d0d7de] border border-[#30363d] text-xs font-medium hover:bg-[#2c333e] flex items-center gap-1 cursor-pointer"
                     >
-                      <FolderOpen className="w-3 h-3" />
-                      Use Curated Benchmark
+                      <FolderOpen className="w-3 h-3 text-amber-400" />
+                      Use Benchmark
                     </button>
                     <button
                       onClick={() => {
@@ -731,10 +731,10 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
                         setFeedSource('webcam');
                         onToggleStream();
                       }}
-                      className="px-2 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-bold hover:bg-slate-700 flex items-center gap-1 cursor-pointer"
+                      className="px-2 py-1 rounded bg-[#21262d] text-[#d0d7de] border border-[#30363d] text-xs font-medium hover:bg-[#2c333e] flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" />
-                      Retry Webcam
+                      Retry Camera
                     </button>
                   </div>
                 </div>
@@ -744,44 +744,44 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
         </div>
 
         {/* Live Facial & Biological Geometry Telemetry Bar */}
-        <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-950/70 border border-slate-800 rounded-lg p-2 text-[11px] font-mono text-slate-300">
+        <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#111317] border border-[#242932] rounded-md p-2.5 text-xs text-[#d0d7de]">
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase">Tracking</span>
-            <span className={`font-bold capitalize ${
+            <span className="text-[10px] text-[#8b949e] font-medium">Tracking State</span>
+            <span className={`font-medium capitalize ${
               landmarkStatus === 'normal' ? 'text-emerald-400' :
               landmarkStatus === 'suspicious' ? 'text-amber-400' :
-              landmarkStatus === 'anomalous' ? 'text-rose-400' : 'text-purple-400'
+              landmarkStatus === 'anomalous' ? 'text-rose-400' : 'text-amber-400'
             }`}>
               {landmarkStatus.replace('_', ' ')}
             </span>
           </div>
 
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase">EAR (L / R)</span>
-            <span className="font-semibold text-slate-200">
+            <span className="text-[10px] text-[#8b949e] font-medium">EAR (L / R)</span>
+            <span className="font-mono text-[#f0f2f5]">
               {geoFeatures ? `${geoFeatures.eyeAspectRatioLeft.toFixed(2)} / ${geoFeatures.eyeAspectRatioRight.toFixed(2)}` : '0.31 / 0.32'}
             </span>
           </div>
 
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase">Blinks Registered</span>
-            <span className="font-semibold text-cyan-400 flex items-center gap-1">
-              <Eye className="w-3 h-3" />
+            <span className="text-[10px] text-[#8b949e] font-medium">Blinks Count</span>
+            <span className="font-mono text-[#f0f2f5] flex items-center gap-1">
+              <Eye className="w-3 h-3 text-amber-400" />
               {livenessResult?.blink_count ?? livenessResult?.biological_features?.blink_count ?? 2}
             </span>
           </div>
 
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase">Biological Liveness</span>
-            <span className="font-semibold text-pink-400 flex items-center gap-1">
-              <HeartPulse className="w-3 h-3" />
+            <span className="text-[10px] text-[#8b949e] font-medium">Liveness Index</span>
+            <span className="font-mono text-amber-400 flex items-center gap-1 font-semibold">
+              <HeartPulse className="w-3 h-3 text-amber-400" />
               {((livenessResult?.liveness_score ?? (1.0 - (livenessResult?.score ?? 0.3))) * 100).toFixed(0)}%
             </span>
           </div>
 
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase">Lighting</span>
-            <span className={`font-semibold capitalize flex items-center gap-1 ${
+            <span className="text-[10px] text-[#8b949e] font-medium">Illumination</span>
+            <span className={`capitalize flex items-center gap-1 font-medium ${
               lightingCondition === 'optimal' ? 'text-emerald-400' : 'text-amber-400'
             }`}>
               {lightingCondition === 'optimal' ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
@@ -792,25 +792,25 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
       </div>
 
       {/* Action Bar & Mode-Specific Config Controls */}
-      <div className="mt-3 pt-3 border-t border-slate-800 space-y-2.5">
+      <div className="mt-3 pt-3 border-t border-[#242932] space-y-2.5">
         {/* Virtual Simulation Parameters (Shown when Virtual Sim is active) */}
         {feedSource === 'virtual' && (
-          <div className="bg-indigo-950/30 border border-indigo-500/30 rounded-lg p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
-            <div className="flex items-center gap-1.5 text-indigo-300">
-              <Sliders className="w-3.5 h-3.5 text-indigo-400" />
-              <span className="font-semibold">Simulated Biometric Subject:</span>
+          <div className="bg-[#111317] border border-[#242932] rounded-md p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-1.5 text-[#d0d7de]">
+              <Sliders className="w-3.5 h-3.5 text-amber-400" />
+              <span className="font-medium">Simulated Biometric Subject:</span>
             </div>
             <div className="flex items-center gap-1.5">
               {(['genuine', 'deepfake', 'spoof'] as const).map((type) => (
                 <button
                   key={type}
                   onClick={() => setVirtualSimulationType(type)}
-                  className={`px-2 py-1 rounded text-[10px] font-bold uppercase transition-all cursor-pointer ${
+                  className={`px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
                     virtualSimulationType === type
-                      ? type === 'genuine' ? 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/50' :
-                        type === 'deepfake' ? 'bg-purple-500/30 text-purple-300 border border-purple-500/50' :
-                        'bg-rose-500/30 text-rose-300 border border-rose-500/50'
-                      : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200'
+                      ? type === 'genuine' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' :
+                        type === 'deepfake' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' :
+                        'bg-rose-500/20 text-rose-400 border border-rose-500/40'
+                      : 'bg-[#181b21] text-[#8b949e] border border-[#2d333b] hover:text-[#d0d7de]'
                   }`}
                 >
                   {type === 'genuine' ? 'Authentic' : type === 'deepfake' ? 'Deepfake' : '2D Mask Spoof'}
@@ -821,7 +821,7 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
         )}
 
         {/* Buttons Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {/* Main Feed Toggle Button */}
           <button
             id="toggle-camera-btn"
@@ -833,21 +833,21 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
                 if (!isStreaming) onToggleStream();
               }
             }}
-            className={`py-2 px-3 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all border cursor-pointer active:scale-95 ${
+            className={`py-1.5 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors border cursor-pointer ${
               feedSource === 'webcam' && isStreaming
-                ? 'bg-rose-950/40 text-rose-300 border-rose-500/40 hover:bg-rose-900/50'
-                : 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-900/30'
+                ? 'bg-rose-500/10 text-rose-400 border-rose-500/30 hover:bg-rose-500/20'
+                : 'bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] border-[#30363d]'
             }`}
           >
             {feedSource === 'webcam' && isStreaming ? (
               <>
-                <CameraOff className="w-4 h-4 text-rose-400" />
-                STOP CAMERA
+                <CameraOff className="w-3.5 h-3.5 text-rose-400" />
+                Stop Camera
               </>
             ) : (
               <>
-                <Camera className="w-4 h-4" />
-                {feedSource === 'webcam' ? 'START WEBCAM' : 'USE WEBCAM'}
+                <Camera className="w-3.5 h-3.5 text-amber-400" />
+                {feedSource === 'webcam' ? 'Start Camera' : 'Use Camera'}
               </>
             )}
           </button>
@@ -856,32 +856,32 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
           <button
             id="capture-frame-btn"
             onClick={handleCapture}
-            className="py-2 px-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all border border-cyan-500 shadow-md shadow-cyan-900/30 cursor-pointer active:scale-95"
+            className="py-1.5 px-3 rounded-md bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors border border-[#30363d] cursor-pointer"
             title="Capture snapshot and open deep frame inspector"
           >
-            <Scan className="w-4 h-4" />
-            CAPTURE FRAME
+            <Scan className="w-3.5 h-3.5 text-amber-400" />
+            Capture Snapshot
           </button>
 
           {/* Auto Scan Toggle Button */}
           <button
             id="toggle-autoscan-btn"
             onClick={onToggleAutoAnalyze}
-            className={`col-span-2 sm:col-span-1 py-2 px-3 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all border cursor-pointer active:scale-95 ${
+            className={`col-span-2 sm:col-span-1 py-1.5 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors border cursor-pointer ${
               isAutoAnalyzing
-                ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/40 hover:bg-emerald-900/50'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                ? 'bg-amber-500 hover:bg-amber-400 text-[#111317] font-semibold border-amber-500 shadow-sm'
+                : 'bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] border-[#30363d]'
             }`}
           >
-            <RefreshCw className={`w-4 h-4 ${isAutoAnalyzing ? 'animate-spin text-emerald-400' : 'text-slate-400'}`} />
-            {isAutoAnalyzing ? 'SCANNING (LIVE)' : 'RESUME SCAN'}
+            <RefreshCw className="w-3.5 h-3.5" />
+            {isAutoAnalyzing ? 'Scanning Active' : 'Resume Scan'}
           </button>
         </div>
 
         {/* Curated Benchmark Sample Selector Dropdown */}
-        <div className="bg-slate-950/70 border border-slate-800 rounded-lg p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 text-xs font-mono">
-          <div className="flex items-center gap-1.5 text-slate-400 shrink-0">
-            <FolderOpen className="w-3.5 h-3.5 text-indigo-400" />
+        <div className="bg-[#111317] border border-[#242932] rounded-md p-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-[#8b949e] shrink-0">
+            <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
             <span>Benchmark Dataset:</span>
           </div>
 
@@ -890,9 +890,9 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
               id="benchmark-sample-select"
               value={selectedSampleId}
               onChange={(e) => handleBenchmarkSelect(e.target.value)}
-              className="w-full sm:w-auto max-w-sm bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-indigo-500"
+              className="w-full sm:w-auto max-w-sm bg-[#181b21] border border-[#2d333b] rounded px-2.5 py-1 text-xs text-[#d0d7de] focus:outline-none focus:border-amber-500"
             >
-              <option value="">-- Select Curated Academic Benchmark --</option>
+              <option value="">-- Select Benchmark Sample --</option>
               {SAMPLE_BENCHMARKS.map(sample => (
                 <option key={sample.id} value={sample.id}>
                   {sample.name} [{sample.category}]
@@ -903,10 +903,10 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({
             {/* File Upload Button Icon */}
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer shrink-0"
+              className="p-1 rounded bg-[#21262d] hover:bg-[#2c333e] text-[#d0d7de] border border-[#30363d] cursor-pointer shrink-0"
               title="Upload Local Image or Video File"
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload className="w-3.5 h-3.5 text-amber-400" />
             </button>
           </div>
         </div>

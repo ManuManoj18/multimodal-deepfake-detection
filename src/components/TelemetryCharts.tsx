@@ -52,41 +52,41 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* 1. Radar Modality Distribution (5 cols) */}
-      <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col justify-between">
-        <div className="flex justify-between items-center pb-2 mb-2 border-b border-slate-800">
-          <h4 className="text-xs font-bold text-slate-200 font-mono uppercase tracking-wider">
+      <div className="lg:col-span-5 bg-[#181b21] border border-[#2d333b] rounded-lg p-4 flex flex-col justify-between space-y-3">
+        <div className="flex justify-between items-center pb-2 border-b border-[#242932]">
+          <h4 className="text-xs font-semibold text-[#f0f2f5] tracking-wide">
             Modality Profile (Radar)
           </h4>
-          <span className="text-[10px] font-mono text-indigo-400">0–100 Anomaly Index</span>
+          <span className="text-[11px] font-mono text-amber-400">0–100 Anomaly Index</span>
         </div>
 
         <div className="w-full h-52">
           {modalities ? (
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
-                <PolarGrid stroke="#334155" />
+                <PolarGrid stroke="#242932" />
                 <PolarAngleAxis 
                   dataKey="subject" 
-                  stroke="#94a3b8" 
-                  tick={{ fill: '#cbd5e1', fontSize: 11, fontFamily: 'monospace' }} 
+                  stroke="#8b949e" 
+                  tick={{ fill: '#d0d7de', fontSize: 11, fontFamily: 'monospace' }} 
                 />
                 <PolarRadiusAxis 
                   angle={30} 
                   domain={[0, 100]} 
-                  stroke="#475569" 
-                  tick={{ fill: '#64748b', fontSize: 9 }} 
+                  stroke="#30363d" 
+                  tick={{ fill: '#8b949e', fontSize: 9 }} 
                 />
                 <Radar
                   name="Anomaly Index"
                   dataKey="score"
-                  stroke="#818cf8"
-                  fill="#6366f1"
-                  fillOpacity={0.4}
+                  stroke="#f59e0b"
+                  fill="#f59e0b"
+                  fillOpacity={0.25}
                 />
               </RadarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-slate-500 font-mono text-xs">
+            <div className="w-full h-full flex items-center justify-center text-[#8b949e] font-mono text-xs">
               Awaiting frame telemetry...
             </div>
           )}
@@ -94,12 +94,12 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
       </div>
 
       {/* 2. Temporal Stability & Variance Stream (7 cols) */}
-      <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col justify-between">
-        <div className="flex justify-between items-center pb-2 mb-2 border-b border-slate-800">
-          <h4 className="text-xs font-bold text-slate-200 font-mono uppercase tracking-wider">
+      <div className="lg:col-span-7 bg-[#181b21] border border-[#2d333b] rounded-lg p-4 flex flex-col justify-between space-y-3">
+        <div className="flex justify-between items-center pb-2 border-b border-[#242932]">
+          <h4 className="text-xs font-semibold text-[#f0f2f5] tracking-wide">
             Temporal Stability Timeline (Last {history.length} Frames)
           </h4>
-          <span className="text-[10px] font-mono text-slate-400">Score Dynamics</span>
+          <span className="text-[11px] text-[#8b949e]">Score Dynamics</span>
         </div>
 
         <div className="w-full h-52">
@@ -108,21 +108,22 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
               <LineChart data={history} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                 <XAxis 
                   dataKey="frame" 
-                  stroke="#475569" 
-                  tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'monospace' }} 
+                  stroke="#242932" 
+                  tick={{ fill: '#8b949e', fontSize: 10, fontFamily: 'monospace' }} 
                 />
                 <YAxis 
                   domain={[0, 1]} 
-                  stroke="#475569" 
-                  tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'monospace' }} 
+                  stroke="#242932" 
+                  tick={{ fill: '#8b949e', fontSize: 10, fontFamily: 'monospace' }} 
                 />
                 <Tooltip 
                   contentStyle={{ 
-                    backgroundColor: '#0f172a', 
-                    borderColor: '#334155', 
-                    borderRadius: '8px',
+                    backgroundColor: '#111317', 
+                    borderColor: '#30363d', 
+                    borderRadius: '6px',
                     fontSize: '11px',
-                    fontFamily: 'monospace'
+                    fontFamily: 'monospace',
+                    color: '#f0f2f5'
                   }} 
                 />
                 <Legend 
@@ -132,7 +133,7 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
                   type="monotone" 
                   dataKey="fused" 
                   name="Fused Score" 
-                  stroke="#f43f5e" 
+                  stroke="#f59e0b" 
                   strokeWidth={2.5} 
                   dot={false} 
                 />
@@ -140,7 +141,7 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
                   type="monotone" 
                   dataKey="texture" 
                   name="Texture" 
-                  stroke="#38bdf8" 
+                  stroke="#f0f2f5" 
                   strokeWidth={1} 
                   strokeDasharray="3 3" 
                   dot={false} 
@@ -149,7 +150,7 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
                   type="monotone" 
                   dataKey="frequency" 
                   name="Frequency" 
-                  stroke="#a78bfa" 
+                  stroke="#d29922" 
                   strokeWidth={1} 
                   strokeDasharray="3 3" 
                   dot={false} 
@@ -158,7 +159,7 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
                   type="monotone" 
                   dataKey="liveness" 
                   name="Liveness" 
-                  stroke="#34d399" 
+                  stroke="#2ea043" 
                   strokeWidth={1} 
                   strokeDasharray="3 3" 
                   dot={false} 
@@ -167,7 +168,7 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
                   type="monotone" 
                   dataKey="landmark" 
                   name="Landmark" 
-                  stroke="#fbbf24" 
+                  stroke="#8b949e" 
                   strokeWidth={1} 
                   strokeDasharray="3 3" 
                   dot={false} 
@@ -175,7 +176,7 @@ export const TelemetryCharts: React.FC<TelemetryChartsProps> = ({
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-slate-500 font-mono text-xs">
+            <div className="w-full h-full flex items-center justify-center text-[#8b949e] font-mono text-xs">
               Start camera to record continuous telemetry stream.
             </div>
           )}
